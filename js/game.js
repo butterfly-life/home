@@ -282,7 +282,7 @@
   /* ---------- 選蝴蝶、開始、重玩 ---------- */
   const pickBox = $('gmPick');
   pickBox.innerHTML = SPECIES.map(([id, name], i) =>
-    `<button type="button" role="radio" aria-checked="${i === 0}" aria-label="${name}" data-id="${id}" style="background-image:url(assets/${id}-fly.png)"></button>`).join('') +
+    `<button type="button" role="radio" aria-checked="${i === 0}" aria-label="${name}" data-id="${id}" style="background-image:url(assets/${id}-fly.png?v=20261202)"></button>`).join('') +
     '<p class="gm-pick-name" id="gmPickName" style="flex-basis:100%">大白斑蝶</p>';
   pickBox.addEventListener('click', e => {
     const b = e.target.closest('button');

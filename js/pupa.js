@@ -39,7 +39,7 @@
       latin: 'Papilio polytes polytes', wing: '39–54', alt: '0–2000' }
   ];
   const load = src => { const im = new Image(); im.src = src; return im; };
-  DATA.forEach((d, i) => { d.img = load(`assets/pupae/pupa${i + 1}.png?v=2`); d.fly = load(`assets/${d.id}-fly.png`); d.hits = 0; d.done = false; d.bf = null; });
+  DATA.forEach((d, i) => { d.img = load(`assets/pupae/pupa${i + 1}.png?v=2`); d.fly = load(`assets/${d.id}-fly.png?v=20261202`); d.hits = 0; d.done = false; d.bf = null; });
 
   /* ---------- 版面 ---------- */
   let W = 0, H = 0, DPR = 1, PH = 200, L0 = 200;          // PH：蛹的高度；L0：絲線不受力時的長度

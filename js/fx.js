@@ -615,7 +615,7 @@
   /* ---------- 轉場 1：蝴蝶群從畫面下方中間飛出去 ---------- */
   const KS = ['idea', 'euploea', 'tirumala', 'kallima', 'demoleus', 'polytes'];
   const flyHTML = k => {
-    const bg = `style="background-image:url(assets/${k}-fly.png)"`;
+    const bg = `style="background-image:url(assets/${k}-fly.png?v=20261202)"`;
     return `<div class="bf bf-img" data-k="${k}"><div class="bf-3d"><i class="wl" ${bg}></i><i class="wr" ${bg}></i></div><i class="bd" ${bg}></i></div>`;
   };
   const swarmBox = $('#swarm');

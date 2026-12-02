@@ -178,7 +178,7 @@
   // 首頁飛舞的蝴蝶：手繪插畫（assets/<id>-fly.png，已轉正、身體在正中線），左右兩半各自拍動，身體不動
   const FLY_KINDS = ['idea', 'euploea', 'tirumala', 'kallima', 'demoleus', 'polytes'];
   const flyHTML = k => {
-    const bg = `style="background-image:url(assets/${k}-fly.png)"`;
+    const bg = `style="background-image:url(assets/${k}-fly.png?v=20261202)"`;
     // 身體（含頭、眼睛、觸角）放在 3D 空間外面、疊在最上層 → 翅膀怎麼轉都不會蓋住或折到身體
     return `<div class="bf bf-img" data-k="${k}"><div class="bf-3d"><i class="wl" ${bg}></i><i class="wr" ${bg}></i></div><i class="bd" ${bg}></i></div>`;
   };
@@ -189,7 +189,7 @@
   scrollTo(0, 0);
   document.body.classList.add('locked');               // 按 START 前不能捲動
   const P_ASSETS = ['p-blossom', 'p-oak', 'p-fern', 'p-ivy', 'p-beech', 'p-poppy', 'p-frond', 'p-sprig'];
-  const PRELOAD = ['assets/logo-main.png', 'assets/hero/sky-wide.jpg', 'assets/hero/m3.png', 'assets/hero/m2.png', 'assets/hero/m1.png', 'assets/hero-dieying.png', 'assets/hero-fusheng.png', ...KINDS.map(k => `assets/${k}-700.webp`), ...FLY_KINDS.map(k => `assets/${k}-fly.png`),...P_ASSETS.map(f => `assets/${f}.png`)];
+  const PRELOAD = ['assets/logo-main.png', 'assets/hero/sky-wide.jpg', 'assets/hero/m3.png', 'assets/hero/m2.png', 'assets/hero/m1.png', 'assets/hero-dieying.png', 'assets/hero-fusheng.png', ...KINDS.map(k => `assets/${k}-700.webp`), ...FLY_KINDS.map(k => `assets/${k}-fly.png?v=20261202`),...P_ASSETS.map(f => `assets/${f}.png`)];
   let loaded = 0, introPlayed = false;
   const total = PRELOAD.length + 1;
   const showStart = () => {};                           // 不再出現 START 按鈕：讀條跑完就自動進入（見下方「讀條」）
