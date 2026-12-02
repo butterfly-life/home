@@ -78,40 +78,7 @@
     if (text) text.style.transform = `translate(${(-mx * 4).toFixed(1)}px,${(-my * 3).toFixed(1)}px)`;
     // colorPlants(now);   // 2026-12-02：LOGO 上的植物已取消，不用再算植物的顏色
   };
-  /* ---------- 點擊首頁：一道淡淡的光從點擊處斜斜掃過畫面＋LOGO 上的植物像被風吹過一下 ---------- */
-  // 首頁上面疊著摘要的捲動軌道（透明但會擋住點擊），所以改聽整個頁面的點擊，只在停在首頁時才觸發
-  document.addEventListener('click', e => {
-    if (e.target.closest('a,button,input,.nav,.intro,.cbar')) return;
-    if (hero.style.visibility === 'hidden' || scrollY > innerHeight * .12) return;
-    const r = hero.getBoundingClientRect();
-    // 1. 光：一道斜的光帶，固定從畫面左邊掃到右邊
-    const sweep = document.createElement('i');
-    sweep.className = 'hd-sweep';
-    hero.appendChild(sweep);
-    sweep.animate([
-      { opacity: 0, transform: `translateX(${-r.width * .5}px) skewX(-20deg)` },
-      { opacity: 1, offset: .3 },
-      { opacity: 1, offset: .7 },
-      { opacity: 0, transform: `translateX(${r.width * 1.1}px) skewX(-20deg)` }
-    ], { duration: 2400, easing: 'cubic-bezier(.37,0,.63,1)' }).finished.then(() => sweep.remove());   // 慢一點、緩進緩出
-    // 2. 風：每株植物依離點擊處的距離，稍晚一點被吹動，往遠離點擊的方向彎一下再晃回來（疊加在原本的擺動上）
-    const m = logo.getScreenCTM();
-    if (!m) return;
-    logo.querySelectorAll('.sway').forEach(el => {
-      const b = el.getBoundingClientRect();
-      const px = b.left + b.width / 2 - e.clientX, py = b.top + b.height / 2 - e.clientY;
-      const d = Math.hypot(px, py);
-      const k = Math.max(.25, 1 - d / (r.width * .9));                 // 離越遠吹得越輕
-      const a = (px >= 0 ? 1 : -1) * (5 + Math.random() * 4) * k;
-      el.animate([
-        { transform: 'rotate(0deg)' },
-        { transform: `rotate(${a.toFixed(2)}deg)`, offset: .25 },
-        { transform: `rotate(${(-a * .45).toFixed(2)}deg)`, offset: .55 },
-        { transform: `rotate(${(a * .18).toFixed(2)}deg)`, offset: .8 },
-        { transform: 'rotate(0deg)' }
-      ], { duration: 1500 + Math.random() * 500, delay: d * .55, easing: 'ease-in-out', composite: 'add' });
-    });
-  });
+  // 2026-12-02：點擊首頁的閃光（斜光帶）與植物被風吹的效果都取消
 
   raf = requestAnimationFrame(draw);
   document.addEventListener('visibilitychange', () => {

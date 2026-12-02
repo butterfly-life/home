@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Noto+Sans+TC:wght@100..900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261202b">
+<link rel="stylesheet" href="css/style.css?v=20261202c">
 </head>
 <body>
 
@@ -63,23 +63,26 @@
 <main>
 
 <!-- 1. 首頁：山景分層視差（由後到前：天空 → 3-1 → 蝶影 → 2-1 → 浮生 → 1-1）＋白色正式 LOGO 拆成「蝶影／浮生」錯位 → 蝴蝶飛出，會被滑鼠吸引
+     天空鋪滿整個畫面；山與 LOGO 放在 .hb-stage（固定是原圖 4000×2300 的比例）→ 不管螢幕比例，整張山景都完整呈現（同設計稿 final）
      --d：這一層的深度。往下捲時往上移 --d vh、滑鼠移動時錯開 --d px；數字越小越遠、動得越少 -->
 <section id="hero" class="hero" data-sec>
   <h1 class="sr-only">蝶影浮生 Butterfly Shadows, a Fleeting Life</h1>
-  <img class="hb-layer hb-sky" src="assets/hero/sky.jpg" alt="" aria-hidden="true" style="--d:2">
-  <img class="hb-layer" src="assets/hero/m3.png" alt="" aria-hidden="true" style="--d:6">
-  <!-- 蝶影：夾在 3-1 與 2-1 之間。兩個 LOGO 用同一個 viewBox、疊在同一個位置 → 兩個字的相對位置固定 -->
-  <svg class="logo lg-1" id="logo" viewBox="-40 -40 820 700" aria-hidden="true" style="--d:10">
-    <g id="logoBack"></g>
-    <image class="lw lw-1" href="assets/hero-dieying.png" x="0" y="0" width="600" height="283"/>
-    <g id="logoFront"></g>
-  </svg>
-  <img class="hb-layer" src="assets/hero/m2.png" alt="" aria-hidden="true" style="--d:13">
-  <!-- 浮生：夾在 2-1 與 1-1 之間 -->
-  <svg class="logo lg-2" id="logo2" viewBox="-40 -40 820 700" aria-hidden="true" style="--d:17">
-    <image class="lw lw-2" href="assets/hero-fusheng.png" x="260" y="380" width="477" height="241"/>
-  </svg>
-  <img class="hb-layer" src="assets/hero/m1.png" alt="" aria-hidden="true" style="--d:22">
+  <img class="hb-sky" src="assets/hero/sky.jpg" alt="" aria-hidden="true" style="--d:2">
+  <div class="hb-stage" aria-hidden="true">
+    <img class="hb-layer" src="assets/hero/m3.png" alt="" style="--d:6">
+    <!-- 蝶影：夾在 3-1 與 2-1 之間。兩個 LOGO 用同一個 viewBox、疊在同一個位置 → 兩個字的相對位置固定 -->
+    <svg class="logo lg-1" id="logo" viewBox="-40 -40 820 700" style="--d:10">
+      <g id="logoBack"></g>
+      <image class="lw lw-1" href="assets/hero-dieying.png" x="0" y="0" width="600" height="283"/>
+      <g id="logoFront"></g>
+    </svg>
+    <img class="hb-layer" src="assets/hero/m2.png" alt="" style="--d:13">
+    <!-- 浮生：夾在 2-1 與 1-1 之間 -->
+    <svg class="logo lg-2" id="logo2" viewBox="-40 -40 820 700" style="--d:17">
+      <image class="lw lw-2" href="assets/hero-fusheng.png" x="260" y="380" width="477" height="241"/>
+    </svg>
+    <img class="hb-layer" src="assets/hero/m1.png" alt="" style="--d:22">
+  </div>
   <div class="flies" id="flies" aria-hidden="true"></div>
   <div class="hero-text">
     <p class="hint" data-en="Move your mouse — the butterflies will follow">移動滑鼠，蝴蝶會跟著你</p>
@@ -383,7 +386,7 @@
 <script src="js/main.js?v=20261202b"></script>
 <script src="js/fx.js?v=20261123g"></script>
 <script src="js/dots.js?v=20261123b"></script>
-<script src="js/hero-depth.js?v=20261202b"></script>
+<script src="js/hero-depth.js?v=20261202c"></script>
 <script src="js/pupa.js?v=20261118a"></script>
 <script src="js/leaves.js?v=20261118b"></script>
 </body>

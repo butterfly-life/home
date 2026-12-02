@@ -2442,25 +2442,26 @@ body.has-cursor .cursor{display:block}
 .kgs-dot:focus-visible{outline:2px solid #0F7652;outline-offset:4px}
 
 /* ════════════════════════════════════════════════════════════════════
-   2026-12-02 首頁改版（依視覺設計稿）：山景分層視差＋白色正式 LOGO 拆成兩層
-   - 圖層由後到前：天空 assets/hero/sky.jpg → 3-1 m3.png → 「蝶影」#logo → 2-1 m2.png → 「浮生」#logo2 → 1-1 m1.png
-     四張圖是同一張 4000×2300 畫布的分層，用同樣的尺寸與裁切疊在一起 → 位置完全對齊
+   2026-12-02 首頁改版（依視覺設計稿 final）：山景分層視差＋白色正式 LOGO 拆成兩層
+   - 天空 .hb-sky 鋪滿整個畫面（可以被裁切）；山與 LOGO 放在 .hb-stage，固定是原圖 4000×2300 的比例：
+     橫向螢幕 → 寬度＝畫面寬（太寬的螢幕改以高度為準），整張山景完整呈現、上下多出來的是天空
+     直向螢幕（手機）→ 舞台寬 160vw，左右稍微裁掉一點，山才不會小成一條
+   - 圖層由後到前：天空 → 3-1 m3.png → 「蝶影」#logo → 2-1 m2.png → 「浮生」#logo2 → 1-1 m1.png
    - 每層的深度 --d（寫在 index.html）：往下捲時往上移 --d vh、滑鼠移動時往反方向錯開約 --d px（js/hero-depth.js 提供 --mx／--my）
-     遠的層 --d 小、動得少；近的層 --d 大、動得多 → 視差
-   - LOGO 保留滑鼠 3D 傾斜（js/hero-depth.js），取消植物生長
+   - 圖片保留原檔的 Display P3 色彩描述檔（不轉成 sRGB，顏色不會變淡）
    ════════════════════════════════════════════════════════════════════ */
 #hero.hero{background:#D1EFFF}
-#hero>.hb-layer{position:absolute;left:-4%;top:-4%;width:108%;height:108%;max-width:none;object-fit:cover;object-position:center bottom;pointer-events:none;
-  translate:calc(var(--mx,0) * var(--d,10) * -1.6px) calc(var(--hp,0) * var(--d,10) * -1vh + var(--my,0) * var(--d,10) * -1.1px);will-change:translate}
-#hero>.logo{left:62%;top:44%;width:min(44vw,68vh);translate:0 calc(var(--hp,0) * var(--d,10) * -1vh);filter:drop-shadow(0 6px 18px rgba(18,70,60,.28))}
+#hero>.hb-sky{position:absolute;left:-3%;top:-3%;width:106%;height:106%;max-width:none;object-fit:cover;pointer-events:none}
+#hero>.hb-stage{position:absolute;left:50%;top:50%;width:min(100vw,173.913vh);aspect-ratio:4000/2300;transform:translate(-50%,-50%);translate:none;pointer-events:none}
+.hb-sky,.hb-layer{translate:calc(var(--mx,0) * var(--d,10) * -1.6px) calc(var(--hp,0) * var(--d,10) * -1vh + var(--my,0) * var(--d,10) * -1.1px);will-change:translate}
+.hb-layer{position:absolute;inset:0;width:100%;height:100%;max-width:none}
+.hb-stage>.logo{left:62%;top:42%;width:40%;translate:0 calc(var(--hp,0) * var(--d,10) * -1vh);filter:drop-shadow(0 6px 18px rgba(18,70,60,.28))}
+@media (max-aspect-ratio:1/1){#hero>.hb-stage{width:160vw;top:42%}}
 #logoText{opacity:1}
 .lw{opacity:0;transform:translateY(40px);transform-box:fill-box;transition:opacity 1.2s ease,transform 1.4s cubic-bezier(.2,.8,.2,1)}
 .lw-2{transition-delay:.45s}
 .hero.grow .lw{opacity:1;transform:none}
 .hero .hint{color:#fff;text-shadow:0 1px 6px rgba(18,60,50,.45)}
-@media (max-width:860px){
-  #hero>.logo{left:58%;top:34%;width:min(80vw,60vh)}
-}
-@media (prefers-reduced-motion:reduce){.lw{opacity:1;transform:none;transition:none}#hero>.hb-layer{translate:none}}
+@media (prefers-reduced-motion:reduce){.lw{opacity:1;transform:none;transition:none}.hb-sky,.hb-layer{translate:none}}
 /* 頂部選單換成正式 LOGO（assets/logo-main.png，比例較寬，稍微加高） */
 .brand img{height:30px}
