@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Noto+Sans+TC:wght@100..900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261202e">
+<link rel="stylesheet" href="css/style.css?v=20261202h">
 </head>
 <body>
 
@@ -67,8 +67,13 @@
      --d：這一層的深度。往下捲時往上移 --d vh、滑鼠移動時錯開 --d px；數字越小越遠、動得越少 -->
 <section id="hero" class="hero" data-sec>
   <h1 class="sr-only">蝶影浮生 Butterfly Shadows, a Fleeting Life</h1>
-  <!-- 舞台以外的空白：把天空圖四邊的顏色往外延伸填滿（不裁切、不變形原圖） -->
+  <!-- 舞台以外的空白（不裁切、不變形原圖）：用天空原圖裡的筆觸做成的無縫貼圖填滿，風格與原圖一致
+       上方與左右：右上方的天空筆觸（sky-tex-top.jpg）；下方：底部較深的藍色色帶（sky-tex-bot.jpg）
+       .hb-ext 是最底的一層，只在貼圖和原圖交接的地方露出一點，讓兩邊顏色平順接上 -->
   <div class="hb-ext" aria-hidden="true"></div>
+  <div class="hb-fill hb-fill-top" aria-hidden="true"></div>
+  <div class="hb-fill hb-fill-bot" aria-hidden="true"></div>
+  <div class="hb-fill hb-fill-side" aria-hidden="true"></div>
   <div class="hb-stage" aria-hidden="true">
     <img class="hb-layer hb-sky" src="assets/hero/sky.jpg" alt="" style="--d:2">
     <img class="hb-layer" src="assets/hero/m3.png" alt="" style="--d:6">
@@ -96,9 +101,10 @@
 <!-- 漣漪轉場：摘要固定在畫面上，捲動時從游標處以圓形擴散出來，蓋過首頁 -->
 <div class="rip-track" id="ripTrack">
 <section id="story" class="sec story k-dark" data-sec data-bg="#CFE6C6">
-  <div class="story-arch" aria-hidden="true"></div>
   <div class="story-fx" aria-hidden="true"><div class="story-bokeh"></div><i class="story-glow"></i><i class="story-vig"></i><i class="story-dof"></i></div>
   <div class="wrap story-grid">
+    <!-- 雲朵：跟著文字的高度伸縮（上下的雲朵輪廓不變形，只拉長中間平的部分），見 css 最後「摘要雲朵」 -->
+    <div class="story-arch" aria-hidden="true"></div>
     <div class="story-body">
       <p class="story-first" data-tx="fade" data-en-html="&lt;span class=&quot;dropcap&quot;&gt;A&lt;/span&gt; butterfly's life begins as a single egg. It first feeds on its host plant as a caterpillar, then quietly rebuilds itself inside the pupa, and finally breaks free with a pair of brief, brilliant wings."><span class="dropcap">蝴蝶</span>的一生從一粒卵開始。牠先以幼蟲的模樣啃食寄主植物，再於蛹中靜靜地重組自己，最後破蛹而出，換得一雙短暫而絢麗的翅膀。</p>
       <p data-tx="fade" data-en="Butterfly Shadows, a Fleeting Life follows six butterflies commonly seen in Taiwan — the Paper Kite, Dwarf Crow, Blue Tiger, Orange Oakleaf, Lime Swallowtail and Common Mormon — gathering their appearance, host plants and the altitudes where they live.">「蝶影浮生」以臺灣常見的六種蝴蝶為主角：大白斑蝶、小紫斑蝶、淡紋青斑蝶、枯葉蝶、花鳳蝶與玉帶鳳蝶，整理牠們的樣貌、寄主植物與棲息的海拔。</p>

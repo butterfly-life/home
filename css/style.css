@@ -2485,3 +2485,55 @@ body.has-cursor .cursor{display:block}
   .story-arch,#story .story-arch{left:-30vw;width:160vw;top:8vh;height:86vh;border-radius:0}
   #story .story-grid{padding-top:22vh}
 }
+/* 2026-12-02：雲朵的下緣輪廓疊在「介紹」上面，不會被切掉
+   - 摘要不再把超出的部分裁掉（只裁左右，避免出現橫向捲軸）→ 雲朵往下延伸到介紹的上方
+   - 摘要（.rip-track z-index 2）整層在介紹（z-index 1）上面，雲朵的凸起會蓋在介紹開頭 */
+#story.story{overflow-x:clip;overflow-y:visible}
+.garden{z-index:1}
+.story-arch,#story .story-arch{height:114vh}
+@media (max-width:860px){.story-arch,#story .story-arch{height:104vh}}
+
+/* ════════════════════════════════════════════════════════════════════
+   2026-12-02 首頁：舞台以外的空白不再只是拉伸顏色，改用原圖天空的筆觸貼圖填滿（風格、色彩與原圖一致，保留 Display P3）
+   --ty：舞台上下各多出來的高度；--tx：舞台左右各多出來的寬度；--fz：貼圖靠近舞台時淡出的距離（露出底下平順的邊緣色，和原圖接上）
+   貼圖的縮放跟舞台一起變：sky-tex-top 一格＝原圖 2000 px 寬（舞台寬的 0.5）；sky-tex-bot 一格＝原圖 2200 px 寬（0.55）
+   ::after 疊一層翻轉、不同大小的同一張貼圖（半透明），打散重複的格子感
+   ════════════════════════════════════════════════════════════════════ */
+#hero{--ty:max(0px,calc((var(--vh) - var(--sh)) / 2));--tx:max(0px,calc((100vw - var(--sw)) / 2));--fz:calc(var(--sh) * .07)}
+#hero>.hb-fill{position:absolute;pointer-events:none;background-repeat:repeat;translate:0 calc(var(--hp,0) * 2 * -1vh)}
+.hb-fill::after{content:"";position:absolute;inset:0;background:inherit;opacity:.45;transform:scale(-1,1)}
+#hero>.hb-fill-top{left:0;right:0;top:0;height:var(--ty);
+  background-image:url(../assets/hero/sky-tex-top.jpg);background-size:calc(var(--sw) * .5) auto;background-position:center bottom;
+  -webkit-mask:linear-gradient(#000 calc(100% - var(--fz)),#0000);mask:linear-gradient(#000 calc(100% - var(--fz)),#0000)}
+.hb-fill-top::after{background-size:calc(var(--sw) * .69) auto;background-position:31% 100%}
+#hero>.hb-fill-bot{left:0;right:0;bottom:0;height:var(--ty);
+  background-image:url(../assets/hero/sky-tex-bot.jpg);background-size:calc(var(--sw) * .55) auto;background-position:center top;
+  -webkit-mask:linear-gradient(#0000,#000 var(--fz));mask:linear-gradient(#0000,#000 var(--fz))}
+.hb-fill-bot::after{background-size:calc(var(--sw) * .73) auto;background-position:64% 0}
+#hero>.hb-fill-side{inset:0;
+  background-image:url(../assets/hero/sky-tex-top.jpg);background-size:calc(var(--sw) * .5) auto;background-position:center;
+  -webkit-mask:linear-gradient(90deg,#000 max(0px,calc(var(--tx) - var(--fz))),#0000 var(--tx),#0000 calc(100% - var(--tx)),#000 min(100%,calc(100% - var(--tx) + var(--fz))));
+  mask:linear-gradient(90deg,#000 max(0px,calc(var(--tx) - var(--fz))),#0000 var(--tx),#0000 calc(100% - var(--tx)),#000 min(100%,calc(100% - var(--tx) + var(--fz))))}
+.hb-fill-side::after{background-size:calc(var(--sw) * .69) auto;background-position:28% 40%}
+@media (prefers-reduced-motion:reduce){#hero>.hb-fill{translate:none}}
+
+/* ════════════════════════════════════════════════════════════════════
+   2026-12-02 摘要雲朵：雲朵跟著文字伸縮，上下輪廓不變形；文字往上、改白色
+   - 雲朵用 border-image 切成三段（原圖 1279×1141）：上緣 0–230、中段 230–780、下緣 780–1141
+     上緣／下緣的高度＝雲朵寬 × 230/1279、× 361/1279 → 只跟著寬度等比縮放，凸起的形狀永遠不變
+     中段只有平的綠色，負責上下拉長：雲朵的高度＝文字的高度＋上下緣 → 手機文字變長，雲朵中段跟著變長，文字與雲朵的比例不變
+   - 雲朵放在 .story-grid 裡、墊在文字後面（index.html）；入場一樣從下方彈上來（js/main.js arch-in）
+   - --cw：雲朵寬；--top：雲朵上緣離畫面頂端的距離；文字從上緣高度的 62% 開始（左側的凸起在這之上，文字不會超出雲朵）
+   ════════════════════════════════════════════════════════════════════ */
+#story{--cw:100vw;--capT:calc(var(--cw) * 230 / 1279);--capB:calc(var(--cw) * 361 / 1279);--top:2vh}
+#story.story{justify-content:flex-start}
+#story.story .story-grid{padding-top:calc(var(--top) + var(--capT) * .62);padding-bottom:0}
+#story .story-grid>.story-arch{position:absolute;z-index:0;left:50%;right:auto;width:var(--cw);margin-left:calc(var(--cw) / -2);
+  top:var(--top);bottom:calc(var(--capB) * -.72);height:auto;box-sizing:border-box;background:none;border-radius:0;
+  border-style:solid;border-color:transparent;border-width:var(--capT) 0 var(--capB);
+  border-image:url(../assets/story-cloud.png) 230 0 361 0 fill stretch}
+#story .story-body{position:relative;z-index:1}
+#story .story-body,#story .story-body p,#story .story-first{color:#fff;text-shadow:0 1px 3px rgba(24,74,40,.35)}
+@media (max-width:860px){
+  #story{--cw:112vw;--top:64px}   /* 手機：雲朵稍微超出左右（切掉平直的邊），上緣讓出選單列的高度 */
+}
