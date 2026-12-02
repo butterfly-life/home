@@ -2514,7 +2514,7 @@ body.has-cursor .cursor{display:block}
    螢幕比例和原圖不同時，多出來的空間露出延伸畫好的天空；超出畫面的部分不顯示
    ════════════════════════════════════════════════════════════════════ */
 #hero.hero{background:#CFEAF8}
-.hb-sky .sk-wide{position:absolute;left:-41.7%;top:-35.348%;width:185.725%;height:180.609%;max-width:none;display:block}
+.hb-sky .sk-wide{position:absolute;left:-41.7%;top:-35.348%;width:185.725%;height:264.913%;max-width:none;display:block}
 
 /* ════════════════════════════════════════════════════════════════════
    2026-12-02 摘要：背景只剩雲朵（新圖 assets/story-cloud.png，原檔直接使用、保留 Display P3），
@@ -2560,3 +2560,9 @@ html.hero-flow #story.story{margin-top:calc(var(--capT) * -.35)}
    → 首頁不再裁掉下方超出的部分（只裁左右），延伸天空圖下方的藍色直接接續到雲朵後面，用的是同一張圖，沒有接縫
    （中間被雲朵蓋滿；雲朵下緣的縫隙露出的是介紹，介紹在 DOM 較後面、會蓋過首頁延伸出去的部分） */
 html.hero-flow #hero.hero{overflow-x:clip;overflow-y:visible}
+/* 2026-12-02 天空換成往下延伸更長的版本（原檔 7429×6093，高 6093/2300＝264.913%，上方與前一版完全相同）
+   首頁下緣以下、摘要雲朵上緣凸起之間的縫隙：首頁的天空直接往下接續（同一張圖、同一個顏色，沒有接縫）
+   保險：雲朵上緣後面再墊一條同色帶（天空底部的藍 P3 144,209,234），只在首頁下緣以下、雲朵上緣的範圍，蓋不到首頁的山與文字 */
+#story .story-grid::before{content:"";position:absolute;z-index:-1;left:50%;width:var(--cw);margin-left:calc(var(--cw) / -2);
+  top:calc(var(--top) + var(--capT) * .35);height:calc(var(--capT) * .75);
+  background:#90D1EA;background:color(display-p3 .5647 .8196 .9176)}
