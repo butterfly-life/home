@@ -7,6 +7,8 @@
   if (!hero || !logo) return;
   const back = document.getElementById('logoBack'), front = document.getElementById('logoFront');
   const text = hero.querySelector('.hero-text');
+  // 首頁 LOGO 拆成兩層（蝶影 #logo、浮生 #logo2），各自的深度 --d 寫在 index.html
+  const logos = [...hero.querySelectorAll('svg.logo')].map(el => ({ el, d: parseFloat(el.style.getPropertyValue('--d')) || 10 }));
 
   // 滑鼠位置（-1～1），平滑追上
   let tx = 0, ty = 0, mx = 0, my = 0, raf = 0, px = -9999, py = -9999;
@@ -63,14 +65,18 @@
     raf = requestAnimationFrame(draw);
     if (hero.style.visibility === 'hidden') return;   // 已捲離首頁就不畫
     mx += (tx - mx) * .07; my += (ty - my) * .07;
-    // 視差：LOGO 跟著游標轉向（游標在哪一側，那一側就朝游標轉過來），並往反方向微微位移
-    logo.style.transform = `translate(-50%,-50%) translate3d(${(-mx * 16).toFixed(1)}px,${(-my * 11).toFixed(1)}px,0) ` +
-      `perspective(1100px) rotateY(${(mx * 11).toFixed(2)}deg) rotateX(${(-my * 9).toFixed(2)}deg) rotateZ(${(mx * 6 + mx * my * 2).toFixed(2)}deg) scale(${(1 + Math.hypot(mx, my) * .03).toFixed(4)})`;   // 平面上也跟著游標轉動，游標越靠邊微微放大
+    // 2026-12-02 山景圖層：滑鼠往哪邊，每層往反方向錯開 --d px（CSS 用 --mx／--my 算），近的層動得多 → 景深
+    hero.style.setProperty('--mx', mx.toFixed(4)); hero.style.setProperty('--my', my.toFixed(4));
+    // 視差：LOGO 跟著游標轉向（游標在哪一側，那一側就朝游標轉過來），並往反方向微微位移；「蝶影」「浮生」兩層依各自的深度位移
+    const rot = `perspective(1100px) rotateY(${(mx * 11).toFixed(2)}deg) rotateX(${(-my * 9).toFixed(2)}deg) rotateZ(${(mx * 6 + mx * my * 2).toFixed(2)}deg) scale(${(1 + Math.hypot(mx, my) * .03).toFixed(4)})`;   // 平面上也跟著游標轉動，游標越靠邊微微放大
+    logos.forEach(({ el, d }) => {
+      el.style.transform = `translate(-50%,-50%) translate3d(${(-mx * d * 1.6).toFixed(1)}px,${(-my * d * 1.1).toFixed(1)}px,0) ${rot}`;
+    });
     // LOGO 後面的植物退得多、前面的植物跟得多 → 前後層次
     if (back) back.style.transform = `translate(${(-mx * 18).toFixed(1)}px,${(-my * 13).toFixed(1)}px)`;
     if (front) front.style.transform = `translate(${(mx * 24).toFixed(1)}px,${(my * 17).toFixed(1)}px)`;
     if (text) text.style.transform = `translate(${(-mx * 4).toFixed(1)}px,${(-my * 3).toFixed(1)}px)`;
-    colorPlants(now);
+    // colorPlants(now);   // 2026-12-02：LOGO 上的植物已取消，不用再算植物的顏色
   };
   /* ---------- 點擊首頁：一道淡淡的光從點擊處斜斜掃過畫面＋LOGO 上的植物像被風吹過一下 ---------- */
   // 首頁上面疊著摘要的捲動軌道（透明但會擋住點擊），所以改聽整個頁面的點擊，只在停在首頁時才觸發

@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Noto+Sans+TC:wght@100..900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261124c">
+<link rel="stylesheet" href="css/style.css?v=20261202b">
 </head>
 <body>
 
@@ -26,7 +26,7 @@
   <canvas class="intro-fog" id="introFog" aria-hidden="true"></canvas>
   <div class="intro-c">
     <p class="intro-kicker">BUTTERFLY SHADOWS, A FLEETING LIFE</p>
-    <img class="intro-logo" src="assets/logo.png" alt="蝶影浮生">
+    <img class="intro-logo" src="assets/logo-main.png" alt="蝶影浮生">
     <button class="start" id="start" type="button" disabled><span>START</span><i aria-hidden="true">→</i></button>
   </div>
   <!-- 2026-11-23 讀條（取代飛行蝴蝶）：純色藍綠底，中間一個一跳一跳、抽幀切換的生命週期小圖示（卵 → 毛毛蟲 → 蛹 → 成蝶），下方 loading...
@@ -42,7 +42,7 @@
 
 <!-- 頂部選單：過了「介紹」後收合，LOGO 置中、選單按鈕在右 -->
 <header class="nav" id="nav">
-  <a class="brand" href="#hero"><img src="assets/logo.png" alt="蝶影浮生"></a>
+  <a class="brand" href="#hero"><img src="assets/logo-main.png" alt="蝶影浮生"></a>
   <div class="menu-scrim" id="menuScrim" aria-hidden="true"></div>
   <nav class="menu-wrap" id="menuWrap" aria-label="主選單" data-en-label="Main menu">
     <ul class="menu" id="menu">
@@ -62,14 +62,24 @@
 
 <main>
 
-<!-- 1. 首頁：LOGO 長出植物 → 蝴蝶飛出，會被滑鼠吸引 -->
+<!-- 1. 首頁：山景分層視差（由後到前：天空 → 3-1 → 蝶影 → 2-1 → 浮生 → 1-1）＋白色正式 LOGO 拆成「蝶影／浮生」錯位 → 蝴蝶飛出，會被滑鼠吸引
+     --d：這一層的深度。往下捲時往上移 --d vh、滑鼠移動時錯開 --d px；數字越小越遠、動得越少 -->
 <section id="hero" class="hero" data-sec>
   <h1 class="sr-only">蝶影浮生 Butterfly Shadows, a Fleeting Life</h1>
-  <svg class="logo" id="logo" viewBox="-150 -230 1900 1060" aria-hidden="true">
+  <img class="hb-layer hb-sky" src="assets/hero/sky.jpg" alt="" aria-hidden="true" style="--d:2">
+  <img class="hb-layer" src="assets/hero/m3.png" alt="" aria-hidden="true" style="--d:6">
+  <!-- 蝶影：夾在 3-1 與 2-1 之間。兩個 LOGO 用同一個 viewBox、疊在同一個位置 → 兩個字的相對位置固定 -->
+  <svg class="logo lg-1" id="logo" viewBox="-40 -40 820 700" aria-hidden="true" style="--d:10">
     <g id="logoBack"></g>
-    <image id="logoText" href="assets/logo.png" x="0" y="130" width="1600" height="400"/>
+    <image class="lw lw-1" href="assets/hero-dieying.png" x="0" y="0" width="600" height="283"/>
     <g id="logoFront"></g>
   </svg>
+  <img class="hb-layer" src="assets/hero/m2.png" alt="" aria-hidden="true" style="--d:13">
+  <!-- 浮生：夾在 2-1 與 1-1 之間 -->
+  <svg class="logo lg-2" id="logo2" viewBox="-40 -40 820 700" aria-hidden="true" style="--d:17">
+    <image class="lw lw-2" href="assets/hero-fusheng.png" x="260" y="380" width="477" height="241"/>
+  </svg>
+  <img class="hb-layer" src="assets/hero/m1.png" alt="" aria-hidden="true" style="--d:22">
   <div class="flies" id="flies" aria-hidden="true"></div>
   <div class="hero-text">
     <p class="hint" data-en="Move your mouse — the butterflies will follow">移動滑鼠，蝴蝶會跟著你</p>
@@ -359,7 +369,7 @@
     <div class="foot-space" aria-hidden="true"></div>
     <div class="foot-title"><a class="top-btn" href="#hero" data-en-html="Back to top &lt;span aria-hidden=&quot;true&quot;&gt;↑&lt;/span&gt;">回到首頁 <span aria-hidden="true">↑</span></a></div>
     <div class="foot-grid" data-tx="stagger">
-      <div class="fcol"><h5>Project</h5><p class="foot-name"><img src="assets/logo.png" alt="蝶影浮生"></p><p data-en="Department of Visual Communication Design">視覺傳達設計系</p><p data-en="Advisor: Chiu Yung-Piao">指導老師　邱勇標</p></div>
+      <div class="fcol"><h5>Project</h5><p class="foot-name"><img src="assets/logo-main.png" alt="蝶影浮生"></p><p data-en="Department of Visual Communication Design">視覺傳達設計系</p><p data-en="Advisor: Chiu Yung-Piao">指導老師　邱勇標</p></div>
       <div class="fcol dotted"><h5>Explore</h5><a href="#hero" data-en="Home">首頁</a><a href="#story" data-en="Abstract">摘要</a><a href="#garden" data-en="Species">介紹</a><a href="#learn" data-en="Knowledge">知識</a><a href="#pupa" data-en="Pupa">懸蛹</a><a href="#map" data-en="Map">地圖</a></div>
       <div class="fcol bracket"><h5>Connect</h5><a href="mailto:Butterflyflyfly67@gmail.com">Butterflyflyfly67@gmail.com</a><a href="#" data-en="[Coming soon] Instagram">【待補】Instagram</a></div>
     </div>
@@ -370,10 +380,10 @@
 <!-- 轉場：從畫面下方中間飛出的蝴蝶群 -->
 <div class="swarm" id="swarm" aria-hidden="true"></div>
 
-<script src="js/main.js?v=20261123l"></script>
+<script src="js/main.js?v=20261202b"></script>
 <script src="js/fx.js?v=20261123g"></script>
 <script src="js/dots.js?v=20261123b"></script>
-<script src="js/hero-depth.js?v=20261118a"></script>
+<script src="js/hero-depth.js?v=20261202b"></script>
 <script src="js/pupa.js?v=20261118a"></script>
 <script src="js/leaves.js?v=20261118b"></script>
 </body>
