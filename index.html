@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Noto+Sans+TC:wght@100..900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261202i">
+<link rel="stylesheet" href="css/style.css?v=20261202j">
 </head>
 <body>
 
@@ -68,15 +68,9 @@
 <section id="hero" class="hero" data-sec>
   <h1 class="sr-only">蝶影浮生 Butterfly Shadows, a Fleeting Life</h1>
   <div class="hb-stage" aria-hidden="true">
-    <!-- 天空：原圖放中間，四周八張鏡射的同一張圖（上下翻、左右翻、四角兩向翻）→ 舞台以外的空白用原圖本身延伸，接縫兩邊的筆觸完全連續、沒有重複的格子
-         九張是同一層、一起移動，所以捲動與滑鼠視差時接縫也不會錯開 -->
-    <div class="hb-layer hb-sky" style="--d:2">
-      <img class="sk sk-c" src="assets/hero/sky.jpg" alt="">
-      <img class="sk sk-t" src="assets/hero/sky.jpg" alt=""><img class="sk sk-b" src="assets/hero/sky.jpg" alt="">
-      <img class="sk sk-l" src="assets/hero/sky.jpg" alt=""><img class="sk sk-r" src="assets/hero/sky.jpg" alt="">
-      <img class="sk sk-tl" src="assets/hero/sky.jpg" alt=""><img class="sk sk-tr" src="assets/hero/sky.jpg" alt="">
-      <img class="sk sk-bl" src="assets/hero/sky.jpg" alt=""><img class="sk sk-br" src="assets/hero/sky.jpg" alt="">
-    </div>
+    <!-- 天空：延伸過的大張天空（原檔 7429×4154；原本 4000×2300 的畫面在其中 x 1668、y 813 的位置）
+         舞台＝原本的畫面範圍，大張天空依這個位置往四周超出 → 螢幕比例和原圖不同時，多出來的空間露出的是延伸畫好的天空 -->
+    <div class="hb-layer hb-sky" style="--d:2"><img class="sk-wide" src="assets/hero/sky-wide.jpg" alt=""></div>
     <img class="hb-layer" src="assets/hero/m3.png" alt="" style="--d:6">
     <!-- 蝶影：夾在 3-1 與 2-1 之間。兩個 LOGO 用同一個 viewBox、疊在同一個位置 → 兩個字的相對位置固定 -->
     <svg class="logo lg-1" id="logo" viewBox="-40 -40 820 700" style="--d:10">
@@ -392,7 +386,7 @@
 <!-- 轉場：從畫面下方中間飛出的蝴蝶群 -->
 <div class="swarm" id="swarm" aria-hidden="true"></div>
 
-<script src="js/main.js?v=20261202c"></script>
+<script src="js/main.js?v=20261202d"></script>
 <script src="js/fx.js?v=20261123g"></script>
 <script src="js/dots.js?v=20261123b"></script>
 <script src="js/hero-depth.js?v=20261202c"></script>

@@ -189,7 +189,7 @@
   scrollTo(0, 0);
   document.body.classList.add('locked');               // 按 START 前不能捲動
   const P_ASSETS = ['p-blossom', 'p-oak', 'p-fern', 'p-ivy', 'p-beech', 'p-poppy', 'p-frond', 'p-sprig'];
-  const PRELOAD = ['assets/logo-main.png', 'assets/hero/sky.jpg', 'assets/hero/m3.png', 'assets/hero/m2.png', 'assets/hero/m1.png', 'assets/hero-dieying.png', 'assets/hero-fusheng.png', ...KINDS.map(k => `assets/${k}-700.webp`), ...FLY_KINDS.map(k => `assets/${k}-fly.png`),...P_ASSETS.map(f => `assets/${f}.png`)];
+  const PRELOAD = ['assets/logo-main.png', 'assets/hero/sky-wide.jpg', 'assets/hero/m3.png', 'assets/hero/m2.png', 'assets/hero/m1.png', 'assets/hero-dieying.png', 'assets/hero-fusheng.png', ...KINDS.map(k => `assets/${k}-700.webp`), ...FLY_KINDS.map(k => `assets/${k}-fly.png`),...P_ASSETS.map(f => `assets/${f}.png`)];
   let loaded = 0, introPlayed = false;
   const total = PRELOAD.length + 1;
   const showStart = () => {};                           // 不再出現 START 按鈕：讀條跑完就自動進入（見下方「讀條」）
@@ -655,8 +655,8 @@
     }, 380);
   };
   let TZ = 1;
-  /* 2026-12-02 手機（寬 ≤ 860）：首頁不再固定在背後用捲動切換，改成一般的區塊 → 直接往下滑就到摘要（html.hero-flow，CSS 也跟著改） */
-  const flow = () => innerWidth <= 860;
+  /* 2026-12-02 手機與平板（寬 ≤ 1024，或主要是觸控螢幕）：首頁不再固定在背後用捲動切換，改成一般的區塊 → 直接往下滑就到摘要（html.hero-flow，CSS 也跟著改） */
+  const flow = () => innerWidth <= 1024 || matchMedia('(pointer: coarse)').matches;
   const layout = () => {
     document.documentElement.classList.toggle('hero-flow', flow());
     if (flow()) { TZ = 1; ripTrack.style.height = ''; return; }

@@ -2508,20 +2508,13 @@ body.has-cursor .cursor{display:block}
 }
 
 /* ════════════════════════════════════════════════════════════════════
-   2026-12-02 天空鏡射：舞台以外的空白，用天空原圖本身往外延伸（不再用拉伸的顏色或重複的貼圖）
-   原圖在中間，上下各一張上下翻轉、左右各一張左右翻轉、四角兩向翻轉 → 每條接縫兩邊的像素完全對稱，筆觸、顏色都連續，看不出接縫
-   九張是同一個 .hb-sky 圖層，捲動、滑鼠視差時一起移動
+   2026-12-02 天空：延伸畫好的大張天空 assets/hero/sky-wide.jpg（原檔 7429×4154，保留 Display P3）
+   原本 4000×2300 的畫面在大圖的 x 1668、y 813 → 以舞台（＝原本畫面）為準往四周超出：
+   寬 7429/4000＝185.725%、高 4154/2300＝180.609%、左 −1668/4000＝−41.7%、上 −813/2300＝−35.348%
+   螢幕比例和原圖不同時，多出來的空間露出延伸畫好的天空；超出畫面的部分不顯示
    ════════════════════════════════════════════════════════════════════ */
 #hero.hero{background:#CFEAF8}
-.hb-sky .sk{position:absolute;left:0;top:0;width:100%;height:100%;max-width:none;display:block}
-.hb-sky .sk-t{top:-100%;transform:scaleY(-1)}
-.hb-sky .sk-b{top:100%;transform:scaleY(-1)}
-.hb-sky .sk-l{left:-100%;transform:scaleX(-1)}
-.hb-sky .sk-r{left:100%;transform:scaleX(-1)}
-.hb-sky .sk-tl{left:-100%;top:-100%;transform:scale(-1,-1)}
-.hb-sky .sk-tr{left:100%;top:-100%;transform:scale(-1,-1)}
-.hb-sky .sk-bl{left:-100%;top:100%;transform:scale(-1,-1)}
-.hb-sky .sk-br{left:100%;top:100%;transform:scale(-1,-1)}
+.hb-sky .sk-wide{position:absolute;left:-41.7%;top:-35.348%;width:185.725%;height:180.609%;max-width:none;display:block}
 
 /* ════════════════════════════════════════════════════════════════════
    2026-12-02 摘要：背景只剩雲朵（新圖 assets/story-cloud.png，原檔直接使用、保留 Display P3），
@@ -2545,4 +2538,13 @@ html.hero-flow #hero>*{translate:none}
 html.hero-flow #story.story{--top:0px;position:relative;min-height:0;padding:0 0 4px;margin-top:calc(var(--capT) * -.75)}
 html.hero-flow #story>.wrap{opacity:1;translate:none}
 html.hero-flow #story .story-arch{translate:none;transition:none}
-html.hero-flow #story .story-body{margin:0 calc(var(--gut) + 14px)}
+@media (max-width:860px){html.hero-flow #story .story-body{margin:0 calc(var(--gut) + 14px)}}   /* 平板沿用桌機的階梯排版、置中 */
+
+/* 2026-12-02 摘要雲朵修正：
+   - 雲朵原圖左右兩側是直的切邊 → 雲朵寬度改成 112vw（左右各超出 6vw），切邊藏在畫面外，右側的凸起不會斷在畫面邊緣
+   - 文字和雲朵上緣輪廓拉開：文字從上緣高度的 1.2 倍才開始；下方文字結束後才接雲朵下緣 */
+#story{--cw:112vw}
+#story.story .story-grid{padding-top:calc(var(--top) + var(--capT) * 1.2)}
+#story .story-grid>.story-arch{bottom:calc(var(--capB) * -1)}
+/* 手機、平板（html.hero-flow）：首頁＝山景高度再多一點天空（上方留給選單列），露出延伸的天空 */
+html.hero-flow #hero.hero{height:calc(var(--sh) * 1.25)}
