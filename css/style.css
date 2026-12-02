@@ -2551,3 +2551,8 @@ html.hero-flow #hero.hero{height:calc(var(--sh) * 1.25)}
 /* 2026-12-02 桌機也改成一般捲動（js flow() 永遠成立）：首頁是滿版一個畫面高，往下捲時整塊往上移走，摘要背後不會有首頁
    （手機、平板維持上面的「山景高度 × 1.25」） */
 @media (min-width:1025px) and (pointer:fine){html.hero-flow #hero.hero{height:var(--vh)}}
+/* 2026-12-02 首頁底部：摘要的雲朵只露出一點點凸起的頂端，不遮住首頁下方的提示文字
+   - 雲朵往上疊進首頁的量：上緣高度的 75% → 35%（雲朵最高的凸起在上緣高度的約 6% 處 → 露出約上緣高度的 29%；畫面中間的雲朵頂端在約 41% 處，不會露出）
+   - 提示文字放在露出的雲朵上方：上緣高度 × 0.4 再多 16px（雲朵寬 112vw → 上緣高度＝112vw × 230/1279） */
+html.hero-flow #story.story{margin-top:calc(var(--capT) * -.35)}
+#hero .hero-text{bottom:calc(112vw * 230 / 1279 * .4 + 16px)}
