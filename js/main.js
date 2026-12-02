@@ -656,7 +656,8 @@
   };
   let TZ = 1;
   /* 2026-12-02 手機與平板（寬 ≤ 1024，或主要是觸控螢幕）：首頁不再固定在背後用捲動切換，改成一般的區塊 → 直接往下滑就到摘要（html.hero-flow，CSS 也跟著改） */
-  const flow = () => innerWidth <= 1024 || matchMedia('(pointer: coarse)').matches;
+  // 2026-12-02：桌機也一樣 → 首頁跟著捲動往上移走，摘要背後不會有首頁（原本的固定＋捲動轉場不再使用）
+  const flow = () => true;
   const layout = () => {
     document.documentElement.classList.toggle('hero-flow', flow());
     if (flow()) { TZ = 1; ripTrack.style.height = ''; return; }
@@ -675,8 +676,12 @@
   // 延遲效果：捲動只決定「目標進度」，畫面上的漣漪用自己的迴圈慢慢追上（停止捲動後還會繼續擴散一下）
   let ripGoal = 0, ripCur = -1, ripRaf = 0;
   const ripple = () => {
-    // 手機：沒有轉場，進度改看摘要進入畫面的程度（文字淡入、雲朵出現用）
-    if (flow()) { ripCur = ripGoal = clamp01((innerHeight - story.getBoundingClientRect().top) / (innerHeight * .6)); ripApply(ripCur); return; }
+    // 一般捲動（目前所有螢幕）：首頁捲走的進度 --hp 讓各圖層依深度 --d 多往上移一點（捲動視差，近的山移得比遠的快）；
+    // 摘要的進度改看摘要進入畫面的程度（文字淡入用）
+    if (flow()) {
+      hero.style.setProperty('--hp', clamp01(scrollY / Math.max(1, hero.offsetHeight)).toFixed(4));   // 每次捲動都更新視差
+      ripCur = ripGoal = clamp01((innerHeight - story.getBoundingClientRect().top) / (innerHeight * .6)); ripApply(ripCur); return;
+    }
     ripGoal = reduce ? (scrollY > 2 ? 1 : 0) : clamp01(scrollY / TZ);
     if (true) { ripCur = ripGoal; ripApply(ripCur); return; }   // 延遲效果已取消：漣漪直接跟著捲動位置
     if (!ripRaf) ripRaf = requestAnimationFrame(ripTick);
@@ -701,7 +706,8 @@
     story.style.setProperty('--sp', rippleEase(clamp01((p - .35) / .65)).toFixed(4));     // 摘要內容浮上來
     // 圖塊：捲到 30% 時從下方「往上彈進」（時間動畫，輕微超出再落定）；捲回 15% 以下才收回，避免在門檻附近來回彈
     if (p >= .3) story.classList.add('arch-in'); else if (p < .15) story.classList.remove('arch-in');
-    hero.style.setProperty('--hp', flow() ? '0' : p < 1 ? e.toFixed(4) : '1');   // 首頁內容往上移出（手機是一般捲動，不另外位移）
+    // 舊的固定轉場才用：首頁內容往上移出
+    if (!flow()) hero.style.setProperty('--hp', p < 1 ? e.toFixed(4) : '1');
     if (p >= .5 && !storyOn) { storyOn = true; story.querySelectorAll(TX).forEach(txOn); }
     else if (p < .1 && storyOn) { storyOn = false; story.querySelectorAll(TX).forEach(txOff); }
   };

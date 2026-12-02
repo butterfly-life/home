@@ -2548,3 +2548,6 @@ html.hero-flow #story .story-arch{translate:none;transition:none}
 #story .story-grid>.story-arch{bottom:calc(var(--capB) * -1)}
 /* 手機、平板（html.hero-flow）：首頁＝山景高度再多一點天空（上方留給選單列），露出延伸的天空 */
 html.hero-flow #hero.hero{height:calc(var(--sh) * 1.25)}
+/* 2026-12-02 桌機也改成一般捲動（js flow() 永遠成立）：首頁是滿版一個畫面高，往下捲時整塊往上移走，摘要背後不會有首頁
+   （手機、平板維持上面的「山景高度 × 1.25」） */
+@media (min-width:1025px) and (pointer:fine){html.hero-flow #hero.hero{height:var(--vh)}}
