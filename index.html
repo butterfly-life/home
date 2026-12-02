@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Noto+Sans+TC:wght@100..900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261202h">
+<link rel="stylesheet" href="css/style.css?v=20261202i">
 </head>
 <body>
 
@@ -67,15 +67,16 @@
      --d：這一層的深度。往下捲時往上移 --d vh、滑鼠移動時錯開 --d px；數字越小越遠、動得越少 -->
 <section id="hero" class="hero" data-sec>
   <h1 class="sr-only">蝶影浮生 Butterfly Shadows, a Fleeting Life</h1>
-  <!-- 舞台以外的空白（不裁切、不變形原圖）：用天空原圖裡的筆觸做成的無縫貼圖填滿，風格與原圖一致
-       上方與左右：右上方的天空筆觸（sky-tex-top.jpg）；下方：底部較深的藍色色帶（sky-tex-bot.jpg）
-       .hb-ext 是最底的一層，只在貼圖和原圖交接的地方露出一點，讓兩邊顏色平順接上 -->
-  <div class="hb-ext" aria-hidden="true"></div>
-  <div class="hb-fill hb-fill-top" aria-hidden="true"></div>
-  <div class="hb-fill hb-fill-bot" aria-hidden="true"></div>
-  <div class="hb-fill hb-fill-side" aria-hidden="true"></div>
   <div class="hb-stage" aria-hidden="true">
-    <img class="hb-layer hb-sky" src="assets/hero/sky.jpg" alt="" style="--d:2">
+    <!-- 天空：原圖放中間，四周八張鏡射的同一張圖（上下翻、左右翻、四角兩向翻）→ 舞台以外的空白用原圖本身延伸，接縫兩邊的筆觸完全連續、沒有重複的格子
+         九張是同一層、一起移動，所以捲動與滑鼠視差時接縫也不會錯開 -->
+    <div class="hb-layer hb-sky" style="--d:2">
+      <img class="sk sk-c" src="assets/hero/sky.jpg" alt="">
+      <img class="sk sk-t" src="assets/hero/sky.jpg" alt=""><img class="sk sk-b" src="assets/hero/sky.jpg" alt="">
+      <img class="sk sk-l" src="assets/hero/sky.jpg" alt=""><img class="sk sk-r" src="assets/hero/sky.jpg" alt="">
+      <img class="sk sk-tl" src="assets/hero/sky.jpg" alt=""><img class="sk sk-tr" src="assets/hero/sky.jpg" alt="">
+      <img class="sk sk-bl" src="assets/hero/sky.jpg" alt=""><img class="sk sk-br" src="assets/hero/sky.jpg" alt="">
+    </div>
     <img class="hb-layer" src="assets/hero/m3.png" alt="" style="--d:6">
     <!-- 蝶影：夾在 3-1 與 2-1 之間。兩個 LOGO 用同一個 viewBox、疊在同一個位置 → 兩個字的相對位置固定 -->
     <svg class="logo lg-1" id="logo" viewBox="-40 -40 820 700" style="--d:10">
@@ -391,7 +392,7 @@
 <!-- 轉場：從畫面下方中間飛出的蝴蝶群 -->
 <div class="swarm" id="swarm" aria-hidden="true"></div>
 
-<script src="js/main.js?v=20261202b"></script>
+<script src="js/main.js?v=20261202c"></script>
 <script src="js/fx.js?v=20261123g"></script>
 <script src="js/dots.js?v=20261123b"></script>
 <script src="js/hero-depth.js?v=20261202c"></script>

@@ -2445,8 +2445,7 @@ body.has-cursor .cursor{display:block}
    2026-12-02 首頁改版（依視覺設計稿 final）：山景分層視差＋白色正式 LOGO 拆成兩層
    - .hb-stage 固定是原圖 4000×2300 的比例，天空與三層山、LOGO 都在裡面 → 跟原視覺圖完全一樣，不裁切、不變形
      寬度＝min(畫面寬, 畫面高 × 1.739)：任何螢幕（含手機直向）整張圖都完整放進畫面，左右不會被切
-   - 舞台以外多出來的空間（上下或左右）：.hb-ext 用 border-image 把天空小圖（assets/hero/sky-edge.png）四邊的顏色往外拉伸填滿；
-     舞台裡的天空四邊稍微羽化，和延伸出去的顏色自然接在一起
+   - 舞台以外多出來的空間：天空用九張圖（原圖＋四周鏡射）延伸，見下方「天空鏡射」
    - 圖層由後到前：天空 → 3-1 m3.png → 「蝶影」#logo → 2-1 m2.png → 「浮生」#logo2 → 1-1 m1.png
    - 每層的深度 --d（寫在 index.html）：往下捲時往上移 --d vh、滑鼠移動時往反方向錯開約 --d px（js/hero-depth.js 提供 --mx／--my）
    - 圖片保留原檔的 Display P3 色彩描述檔（不轉成 sRGB，顏色不會變淡）
@@ -2454,22 +2453,16 @@ body.has-cursor .cursor{display:block}
 #hero{--vh:100vh;--sw:min(100vw,calc(var(--vh) * 1.73913));--sh:calc(var(--sw) * .575)}
 @supports (height:100dvh){#hero{--vh:100dvh}}   /* 手機：用實際看得到的高度（扣掉網址列） */
 #hero.hero{background:#D1EFFF}
-#hero>.hb-ext{position:absolute;inset:0;box-sizing:border-box;border-style:solid;border-color:transparent;
-  border-width:max(0px,calc((var(--vh) - var(--sh)) / 2)) max(0px,calc((100vw - var(--sw)) / 2));
-  border-image:url(../assets/hero/sky-edge.png) 1 fill stretch;
-  translate:0 calc(var(--hp,0) * 2 * -1vh);pointer-events:none}
 #hero>.hb-stage{position:absolute;left:50%;top:50%;width:var(--sw);height:var(--sh);transform:translate(-50%,-50%);translate:none;pointer-events:none}
 .hb-layer{position:absolute;inset:0;width:100%;height:100%;max-width:none;
   translate:calc(var(--mx,0) * var(--d,10) * -1.6px) calc(var(--hp,0) * var(--d,10) * -1vh + var(--my,0) * var(--d,10) * -1.1px);will-change:translate}
-.hb-sky{-webkit-mask:linear-gradient(90deg,#0000,#000 2%,#000 98%,#0000),linear-gradient(#0000,#000 3%,#000 97%,#0000);-webkit-mask-composite:source-in;
-  mask:linear-gradient(90deg,#0000,#000 2%,#000 98%,#0000),linear-gradient(#0000,#000 3%,#000 97%,#0000);mask-composite:intersect}
 .hb-stage>.logo{left:62%;top:42%;width:40%;translate:0 calc(var(--hp,0) * var(--d,10) * -1vh);filter:drop-shadow(0 6px 18px rgba(18,70,60,.28))}
 #logoText{opacity:1}
 .lw{opacity:0;transform:translateY(40px);transform-box:fill-box;transition:opacity 1.2s ease,transform 1.4s cubic-bezier(.2,.8,.2,1)}
 .lw-2{transition-delay:.45s}
 .hero.grow .lw{opacity:1;transform:none}
 .hero .hint{color:#fff;text-shadow:0 1px 6px rgba(18,60,50,.45)}
-@media (prefers-reduced-motion:reduce){.lw{opacity:1;transform:none;transition:none}.hb-layer,#hero>.hb-ext{translate:none}}
+@media (prefers-reduced-motion:reduce){.lw{opacity:1;transform:none;transition:none}.hb-layer{translate:none}}
 /* 頂部選單換成正式 LOGO（assets/logo-main.png，比例較寬，稍微加高） */
 .brand img{height:30px}
 
@@ -2494,30 +2487,6 @@ body.has-cursor .cursor{display:block}
 @media (max-width:860px){.story-arch,#story .story-arch{height:104vh}}
 
 /* ════════════════════════════════════════════════════════════════════
-   2026-12-02 首頁：舞台以外的空白不再只是拉伸顏色，改用原圖天空的筆觸貼圖填滿（風格、色彩與原圖一致，保留 Display P3）
-   --ty：舞台上下各多出來的高度；--tx：舞台左右各多出來的寬度；--fz：貼圖靠近舞台時淡出的距離（露出底下平順的邊緣色，和原圖接上）
-   貼圖的縮放跟舞台一起變：sky-tex-top 一格＝原圖 2000 px 寬（舞台寬的 0.5）；sky-tex-bot 一格＝原圖 2200 px 寬（0.55）
-   ::after 疊一層翻轉、不同大小的同一張貼圖（半透明），打散重複的格子感
-   ════════════════════════════════════════════════════════════════════ */
-#hero{--ty:max(0px,calc((var(--vh) - var(--sh)) / 2));--tx:max(0px,calc((100vw - var(--sw)) / 2));--fz:calc(var(--sh) * .07)}
-#hero>.hb-fill{position:absolute;pointer-events:none;background-repeat:repeat;translate:0 calc(var(--hp,0) * 2 * -1vh)}
-.hb-fill::after{content:"";position:absolute;inset:0;background:inherit;opacity:.45;transform:scale(-1,1)}
-#hero>.hb-fill-top{left:0;right:0;top:0;height:var(--ty);
-  background-image:url(../assets/hero/sky-tex-top.jpg);background-size:calc(var(--sw) * .5) auto;background-position:center bottom;
-  -webkit-mask:linear-gradient(#000 calc(100% - var(--fz)),#0000);mask:linear-gradient(#000 calc(100% - var(--fz)),#0000)}
-.hb-fill-top::after{background-size:calc(var(--sw) * .69) auto;background-position:31% 100%}
-#hero>.hb-fill-bot{left:0;right:0;bottom:0;height:var(--ty);
-  background-image:url(../assets/hero/sky-tex-bot.jpg);background-size:calc(var(--sw) * .55) auto;background-position:center top;
-  -webkit-mask:linear-gradient(#0000,#000 var(--fz));mask:linear-gradient(#0000,#000 var(--fz))}
-.hb-fill-bot::after{background-size:calc(var(--sw) * .73) auto;background-position:64% 0}
-#hero>.hb-fill-side{inset:0;
-  background-image:url(../assets/hero/sky-tex-top.jpg);background-size:calc(var(--sw) * .5) auto;background-position:center;
-  -webkit-mask:linear-gradient(90deg,#000 max(0px,calc(var(--tx) - var(--fz))),#0000 var(--tx),#0000 calc(100% - var(--tx)),#000 min(100%,calc(100% - var(--tx) + var(--fz))));
-  mask:linear-gradient(90deg,#000 max(0px,calc(var(--tx) - var(--fz))),#0000 var(--tx),#0000 calc(100% - var(--tx)),#000 min(100%,calc(100% - var(--tx) + var(--fz))))}
-.hb-fill-side::after{background-size:calc(var(--sw) * .69) auto;background-position:28% 40%}
-@media (prefers-reduced-motion:reduce){#hero>.hb-fill{translate:none}}
-
-/* ════════════════════════════════════════════════════════════════════
    2026-12-02 摘要雲朵：雲朵跟著文字伸縮，上下輪廓不變形；文字往上、改白色
    - 雲朵用 border-image 切成三段（原圖 1279×1141）：上緣 0–230、中段 230–780、下緣 780–1141
      上緣／下緣的高度＝雲朵寬 × 230/1279、× 361/1279 → 只跟著寬度等比縮放，凸起的形狀永遠不變
@@ -2531,9 +2500,49 @@ body.has-cursor .cursor{display:block}
 #story .story-grid>.story-arch{position:absolute;z-index:0;left:50%;right:auto;width:var(--cw);margin-left:calc(var(--cw) / -2);
   top:var(--top);bottom:calc(var(--capB) * -.72);height:auto;box-sizing:border-box;background:none;border-radius:0;
   border-style:solid;border-color:transparent;border-width:var(--capT) 0 var(--capB);
-  border-image:url(../assets/story-cloud.png) 230 0 361 0 fill stretch}
+  border-image:url(../assets/story-cloud.png?v=20261202b) 230 0 361 0 fill stretch}
 #story .story-body{position:relative;z-index:1}
 #story .story-body,#story .story-body p,#story .story-first{color:#fff;text-shadow:0 1px 3px rgba(24,74,40,.35)}
 @media (max-width:860px){
   #story{--cw:112vw;--top:64px}   /* 手機：雲朵稍微超出左右（切掉平直的邊），上緣讓出選單列的高度 */
 }
+
+/* ════════════════════════════════════════════════════════════════════
+   2026-12-02 天空鏡射：舞台以外的空白，用天空原圖本身往外延伸（不再用拉伸的顏色或重複的貼圖）
+   原圖在中間，上下各一張上下翻轉、左右各一張左右翻轉、四角兩向翻轉 → 每條接縫兩邊的像素完全對稱，筆觸、顏色都連續，看不出接縫
+   九張是同一個 .hb-sky 圖層，捲動、滑鼠視差時一起移動
+   ════════════════════════════════════════════════════════════════════ */
+#hero.hero{background:#CFEAF8}
+.hb-sky .sk{position:absolute;left:0;top:0;width:100%;height:100%;max-width:none;display:block}
+.hb-sky .sk-t{top:-100%;transform:scaleY(-1)}
+.hb-sky .sk-b{top:100%;transform:scaleY(-1)}
+.hb-sky .sk-l{left:-100%;transform:scaleX(-1)}
+.hb-sky .sk-r{left:100%;transform:scaleX(-1)}
+.hb-sky .sk-tl{left:-100%;top:-100%;transform:scale(-1,-1)}
+.hb-sky .sk-tr{left:100%;top:-100%;transform:scale(-1,-1)}
+.hb-sky .sk-bl{left:-100%;top:100%;transform:scale(-1,-1)}
+.hb-sky .sk-br{left:100%;top:100%;transform:scale(-1,-1)}
+
+/* ════════════════════════════════════════════════════════════════════
+   2026-12-02 摘要：背景只剩雲朵（新圖 assets/story-cloud.png，原檔直接使用、保留 Display P3），
+   其餘透明 → 雲朵的造型往上疊在首頁、往下疊在介紹上；文字在雲朵裡面，四周留內距
+   ════════════════════════════════════════════════════════════════════ */
+.story,#story.story{background:transparent;padding:0}   /* 拿掉 .sec 原本上下的留白，雲朵上緣才會貼近畫面頂端 */
+.garden{background:var(--paper)}   /* 介紹自己有底色，蓋住後面固定的首頁（原本就是這個米色） */
+#story.story .story-grid{padding-top:calc(var(--top) + var(--capT) * .85)}
+#story .story-grid>.story-arch{top:var(--top);bottom:calc(var(--capB) * -.85)}
+@media (min-width:861px){
+  #story .story-body{width:min(1000px,78vw)}   /* 左右內距：文字離雲朵左右邊緣至少約 11vw */
+}
+
+/* ════════════════════════════════════════════════════════════════════
+   2026-12-02 手機（js 加上 html.hero-flow）：首頁改成一般區塊，直接往下滑就接到摘要（不用捲動轉場）
+   - 首頁高度＝山景圖的高度（寬 100vw × 0.575），整張圖剛好填滿，不需要延伸
+   - 摘要往上疊：雲朵的上緣凸起蓋在首頁山景的下方；雲朵的下緣蓋在介紹上
+   ════════════════════════════════════════════════════════════════════ */
+html.hero-flow #hero.hero{position:relative;inset:auto;width:100%;height:var(--sh);min-height:0}
+html.hero-flow #hero>*{translate:none}
+html.hero-flow #story.story{--top:0px;position:relative;min-height:0;padding:0 0 4px;margin-top:calc(var(--capT) * -.75)}
+html.hero-flow #story>.wrap{opacity:1;translate:none}
+html.hero-flow #story .story-arch{translate:none;transition:none}
+html.hero-flow #story .story-body{margin:0 calc(var(--gut) + 14px)}

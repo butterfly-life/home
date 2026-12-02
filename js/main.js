@@ -655,7 +655,11 @@
     }, 380);
   };
   let TZ = 1;
+  /* 2026-12-02 手機（寬 ≤ 860）：首頁不再固定在背後用捲動切換，改成一般的區塊 → 直接往下滑就到摘要（html.hero-flow，CSS 也跟著改） */
+  const flow = () => innerWidth <= 860;
   const layout = () => {
+    document.documentElement.classList.toggle('hero-flow', flow());
+    if (flow()) { TZ = 1; ripTrack.style.height = ''; return; }
     TZ = Math.round(innerHeight * 1.1);
     ripTrack.style.height = (story.offsetHeight + TZ) + 'px';
   };
@@ -671,6 +675,8 @@
   // 延遲效果：捲動只決定「目標進度」，畫面上的漣漪用自己的迴圈慢慢追上（停止捲動後還會繼續擴散一下）
   let ripGoal = 0, ripCur = -1, ripRaf = 0;
   const ripple = () => {
+    // 手機：沒有轉場，進度改看摘要進入畫面的程度（文字淡入、雲朵出現用）
+    if (flow()) { ripCur = ripGoal = clamp01((innerHeight - story.getBoundingClientRect().top) / (innerHeight * .6)); ripApply(ripCur); return; }
     ripGoal = reduce ? (scrollY > 2 ? 1 : 0) : clamp01(scrollY / TZ);
     if (true) { ripCur = ripGoal; ripApply(ripCur); return; }   // 延遲效果已取消：漣漪直接跟著捲動位置
     if (!ripRaf) ripRaf = requestAnimationFrame(ripTick);
@@ -695,13 +701,7 @@
     story.style.setProperty('--sp', rippleEase(clamp01((p - .35) / .65)).toFixed(4));     // 摘要內容浮上來
     // 圖塊：捲到 30% 時從下方「往上彈進」（時間動畫，輕微超出再落定）；捲回 15% 以下才收回，避免在門檻附近來回彈
     if (p >= .3) story.classList.add('arch-in'); else if (p < .15) story.classList.remove('arch-in');
-    hero.style.setProperty('--hp', p < 1 ? e.toFixed(4) : '1');                // 首頁內容往上移出（底色不動，免得露出底下的顏色）
-    const show = p < 1;
-    if (show !== heroShown) {
-      heroShown = show;
-      hero.style.visibility = show ? '' : 'hidden';
-      hero.dispatchEvent(new Event(show ? 'pagevisible' : 'pagehidden'));
-    }
+    hero.style.setProperty('--hp', flow() ? '0' : p < 1 ? e.toFixed(4) : '1');   // 首頁內容往上移出（手機是一般捲動，不另外位移）
     if (p >= .5 && !storyOn) { storyOn = true; story.querySelectorAll(TX).forEach(txOn); }
     else if (p < .1 && storyOn) { storyOn = false; story.querySelectorAll(TX).forEach(txOff); }
   };
@@ -716,16 +716,26 @@
     nav.classList.add('clear');                                          // 2026-12-02：首頁改成山景背景 → 選單在首頁也透明（原本從「摘要」開始才透明）
   };
   const current = () => {
-    if (ripP < .5) return 0;
+    if (!flow() && ripP < .5) return 0;
     const mid = innerHeight / 2;
-    for (let i = 1; i < NP; i++) {
+    for (let i = flow() ? 0 : 1; i < NP; i++) {
       const r = pages[i].getBoundingClientRect();
       if (r.top <= mid && r.bottom > mid) return i;
     }
     return curP < 1 ? 1 : curP;
   };
+  /* 2026-12-02：摘要改成透明（只有雲朵），首頁要留在雲朵後面 → 摘要還在畫面上時首頁都保持顯示；
+     摘要整個捲出畫面（介紹已經蓋滿）才隱藏首頁、停掉首頁的動畫。手機版首頁是一般區塊，捲出畫面才隱藏 */
+  const heroVis = () => {
+    const show = (flow() ? hero : story).getBoundingClientRect().bottom > 0;
+    if (show === heroShown) return;
+    heroShown = show;
+    hero.style.visibility = show ? '' : 'hidden';
+    hero.dispatchEvent(new Event(show ? 'pagevisible' : 'pagehidden'));
+  };
   const update = () => {
     ripple();
+    heroVis();
     const c = current();
     if (c !== curP) {
       const old = pages[curP];
@@ -742,7 +752,7 @@
   // 漣漪轉場停在一半時，依捲動方向自動完成或退回
   let snapT = 0, lastY = scrollY, dirY = 1;
   const snap = () => {
-    if (scrollY <= 0 || scrollY >= TZ) return;
+    if (flow() || scrollY <= 0 || scrollY >= TZ) return;
     const p = scrollY / TZ, y = (dirY > 0 ? p > .1 : p > .9) ? TZ : 0;
     scrollTo({ top: y, behavior: reduce ? 'auto' : 'smooth' });
   };
@@ -763,7 +773,7 @@
     setMenu(false);
     const el = a.hash.length > 1 && document.querySelector(a.hash);
     if (!el) return;
-    const y = el === hero ? 0 : el === story ? TZ : el.getBoundingClientRect().top + scrollY;
+    const y = el === hero ? 0 : el === story && !flow() ? TZ : el.getBoundingClientRect().top + scrollY;
     scrollTo({ top: y, behavior: reduce ? 'auto' : 'smooth' });
   });
 
