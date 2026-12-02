@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Noto+Sans+TC:wght@100..900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261202c">
+<link rel="stylesheet" href="css/style.css?v=20261202e">
 </head>
 <body>
 
@@ -67,8 +67,10 @@
      --d：這一層的深度。往下捲時往上移 --d vh、滑鼠移動時錯開 --d px；數字越小越遠、動得越少 -->
 <section id="hero" class="hero" data-sec>
   <h1 class="sr-only">蝶影浮生 Butterfly Shadows, a Fleeting Life</h1>
-  <img class="hb-sky" src="assets/hero/sky.jpg" alt="" aria-hidden="true" style="--d:2">
+  <!-- 舞台以外的空白：把天空圖四邊的顏色往外延伸填滿（不裁切、不變形原圖） -->
+  <div class="hb-ext" aria-hidden="true"></div>
   <div class="hb-stage" aria-hidden="true">
+    <img class="hb-layer hb-sky" src="assets/hero/sky.jpg" alt="" style="--d:2">
     <img class="hb-layer" src="assets/hero/m3.png" alt="" style="--d:6">
     <!-- 蝶影：夾在 3-1 與 2-1 之間。兩個 LOGO 用同一個 viewBox、疊在同一個位置 → 兩個字的相對位置固定 -->
     <svg class="logo lg-1" id="logo" viewBox="-40 -40 820 700" style="--d:10">

@@ -2443,25 +2443,45 @@ body.has-cursor .cursor{display:block}
 
 /* ════════════════════════════════════════════════════════════════════
    2026-12-02 首頁改版（依視覺設計稿 final）：山景分層視差＋白色正式 LOGO 拆成兩層
-   - 天空 .hb-sky 鋪滿整個畫面（可以被裁切）；山與 LOGO 放在 .hb-stage，固定是原圖 4000×2300 的比例：
-     橫向螢幕 → 寬度＝畫面寬（太寬的螢幕改以高度為準），整張山景完整呈現、上下多出來的是天空
-     直向螢幕（手機）→ 舞台寬 160vw，左右稍微裁掉一點，山才不會小成一條
+   - .hb-stage 固定是原圖 4000×2300 的比例，天空與三層山、LOGO 都在裡面 → 跟原視覺圖完全一樣，不裁切、不變形
+     寬度＝min(畫面寬, 畫面高 × 1.739)：任何螢幕（含手機直向）整張圖都完整放進畫面，左右不會被切
+   - 舞台以外多出來的空間（上下或左右）：.hb-ext 用 border-image 把天空小圖（assets/hero/sky-edge.png）四邊的顏色往外拉伸填滿；
+     舞台裡的天空四邊稍微羽化，和延伸出去的顏色自然接在一起
    - 圖層由後到前：天空 → 3-1 m3.png → 「蝶影」#logo → 2-1 m2.png → 「浮生」#logo2 → 1-1 m1.png
    - 每層的深度 --d（寫在 index.html）：往下捲時往上移 --d vh、滑鼠移動時往反方向錯開約 --d px（js/hero-depth.js 提供 --mx／--my）
    - 圖片保留原檔的 Display P3 色彩描述檔（不轉成 sRGB，顏色不會變淡）
    ════════════════════════════════════════════════════════════════════ */
+#hero{--vh:100vh;--sw:min(100vw,calc(var(--vh) * 1.73913));--sh:calc(var(--sw) * .575)}
+@supports (height:100dvh){#hero{--vh:100dvh}}   /* 手機：用實際看得到的高度（扣掉網址列） */
 #hero.hero{background:#D1EFFF}
-#hero>.hb-sky{position:absolute;left:-3%;top:-3%;width:106%;height:106%;max-width:none;object-fit:cover;pointer-events:none}
-#hero>.hb-stage{position:absolute;left:50%;top:50%;width:min(100vw,173.913vh);aspect-ratio:4000/2300;transform:translate(-50%,-50%);translate:none;pointer-events:none}
-.hb-sky,.hb-layer{translate:calc(var(--mx,0) * var(--d,10) * -1.6px) calc(var(--hp,0) * var(--d,10) * -1vh + var(--my,0) * var(--d,10) * -1.1px);will-change:translate}
-.hb-layer{position:absolute;inset:0;width:100%;height:100%;max-width:none}
+#hero>.hb-ext{position:absolute;inset:0;box-sizing:border-box;border-style:solid;border-color:transparent;
+  border-width:max(0px,calc((var(--vh) - var(--sh)) / 2)) max(0px,calc((100vw - var(--sw)) / 2));
+  border-image:url(../assets/hero/sky-edge.png) 1 fill stretch;
+  translate:0 calc(var(--hp,0) * 2 * -1vh);pointer-events:none}
+#hero>.hb-stage{position:absolute;left:50%;top:50%;width:var(--sw);height:var(--sh);transform:translate(-50%,-50%);translate:none;pointer-events:none}
+.hb-layer{position:absolute;inset:0;width:100%;height:100%;max-width:none;
+  translate:calc(var(--mx,0) * var(--d,10) * -1.6px) calc(var(--hp,0) * var(--d,10) * -1vh + var(--my,0) * var(--d,10) * -1.1px);will-change:translate}
+.hb-sky{-webkit-mask:linear-gradient(90deg,#0000,#000 2%,#000 98%,#0000),linear-gradient(#0000,#000 3%,#000 97%,#0000);-webkit-mask-composite:source-in;
+  mask:linear-gradient(90deg,#0000,#000 2%,#000 98%,#0000),linear-gradient(#0000,#000 3%,#000 97%,#0000);mask-composite:intersect}
 .hb-stage>.logo{left:62%;top:42%;width:40%;translate:0 calc(var(--hp,0) * var(--d,10) * -1vh);filter:drop-shadow(0 6px 18px rgba(18,70,60,.28))}
-@media (max-aspect-ratio:1/1){#hero>.hb-stage{width:160vw;top:42%}}
 #logoText{opacity:1}
 .lw{opacity:0;transform:translateY(40px);transform-box:fill-box;transition:opacity 1.2s ease,transform 1.4s cubic-bezier(.2,.8,.2,1)}
 .lw-2{transition-delay:.45s}
 .hero.grow .lw{opacity:1;transform:none}
 .hero .hint{color:#fff;text-shadow:0 1px 6px rgba(18,60,50,.45)}
-@media (prefers-reduced-motion:reduce){.lw{opacity:1;transform:none;transition:none}.hb-sky,.hb-layer{translate:none}}
+@media (prefers-reduced-motion:reduce){.lw{opacity:1;transform:none;transition:none}.hb-layer,#hero>.hb-ext{translate:none}}
 /* 頂部選單換成正式 LOGO（assets/logo-main.png，比例較寬，稍微加高） */
 .brand img{height:30px}
+
+/* ════════════════════════════════════════════════════════════════════
+   2026-12-02 摘要：原本的圓拱色塊換成雲朵插畫（assets/story-cloud.png，原圖去白底、保留 Display P3 色彩描述檔，不縮圖不壓縮）
+   依設計稿：雲朵橫向鋪滿、上下的雲朵邊緣都看得到，三段文字階梯式排在雲朵裡；入場一樣從下方彈上來（js/main.js arch-in）
+   ════════════════════════════════════════════════════════════════════ */
+.story-arch,#story .story-arch{left:-4vw;width:108vw;top:6vh;bottom:auto;height:96vh;border-radius:0;
+  background:url(../assets/story-cloud.png) center/100% 100% no-repeat}
+#story .story-grid{padding-top:24vh}
+#story .story-body,#story .story-body p,#story .story-first{color:#14301F;text-shadow:none}
+@media (max-width:860px){
+  .story-arch,#story .story-arch{left:-30vw;width:160vw;top:8vh;height:86vh;border-radius:0}
+  #story .story-grid{padding-top:22vh}
+}
