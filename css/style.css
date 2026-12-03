@@ -2566,3 +2566,19 @@ html.hero-flow #hero.hero{overflow-x:clip;overflow-y:visible}
 #story .story-grid::before{content:"";position:absolute;z-index:-1;left:50%;width:var(--cw);margin-left:calc(var(--cw) / -2);
   top:calc(var(--top) + var(--capT) * .35);height:calc(var(--capT) * .75);
   background:#90D1EA;background:color(display-p3 .5647 .8196 .9176)}
+
+/* ════════════════════════════════════════════════════════════════════
+   2026-12-03 摘要 → 介紹：
+   - 摘要往下多包住雲朵下緣的 60%（--sb），雲朵只剩下緣凸起的尖端（下緣高度的 40%）疊到介紹上
+   - 介紹整體加高：上方多一段 --gtop（＝雲朵疊進來的高度＋ 48px 間距），介紹的文字、地球、按鈕全部往下移，不會被雲朵蓋住
+     作法是 border-top：絕對定位的內容以 padding box 為準 → 會跟著往下移；邊框顏色和背景同色，看不出來
+   - 介紹背景改成純色水藍（和首頁天空底部同一個藍：P3 144,209,234；舊瀏覽器用 #90D1EA）
+   ════════════════════════════════════════════════════════════════════ */
+#story{--sb:calc(var(--capB) * .6)}
+#story.story .story-grid{padding-bottom:var(--sb)}
+#story .story-grid>.story-arch{bottom:calc(var(--capB) * -1 + var(--sb))}
+.garden{--gblue:#90D1EA;--gtop:calc(112vw * 361 / 1279 * .4 + 48px);
+  box-sizing:border-box;height:calc(100vh + var(--gtop));min-height:calc(700px + var(--gtop));
+  border-top:var(--gtop) solid var(--gblue);background:var(--gblue)}
+@supports (color:color(display-p3 0 0 0)){.garden{--gblue:color(display-p3 .5647 .8196 .9176)}}
+.g-sky{background:var(--gblue)}
