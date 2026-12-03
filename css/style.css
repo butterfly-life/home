@@ -2582,3 +2582,18 @@ html.hero-flow #hero.hero{overflow-x:clip;overflow-y:visible}
   border-top:var(--gtop) solid var(--gblue);background:var(--gblue)}
 @supports (color:color(display-p3 0 0 0)){.garden{--gblue:color(display-p3 .5647 .8196 .9176)}}
 .g-sky{background:var(--gblue)}
+
+/* ════════════════════════════════════════════════════════════════════
+   2026-12-03 介紹頁清爽化：
+   - 文字不要白色光暈（原本的白色 text-shadow）
+   - 不要白色／彩色的模糊效果：蝴蝶後面的聚光光暈 .g-spot、底部淡出成米色的白霧 .garden::after 都拿掉
+   - 背景的裝飾植物拿掉：遠景 .g-far（左右兩側的蕨葉、常春藤葉、白花）、近景 .g-near（模糊的大葉子）
+     （蝴蝶停的寄主植物 <id>-bg.png 不變）
+   - 摘要 → 介紹的縫隙：雲朵下緣凸起之間原本露出米色頁面底 → 雲朵下緣後面墊一條和介紹相同的水藍
+   ════════════════════════════════════════════════════════════════════ */
+.g-text{text-shadow:none}
+.g-spot,.g-far,.g-near,.garden::after{display:none}
+#story{--gblue:#90D1EA}
+@supports (color:color(display-p3 0 0 0)){#story{--gblue:color(display-p3 .5647 .8196 .9176)}}
+#story .story-grid::after{content:"";position:absolute;z-index:-1;left:50%;width:var(--cw);margin-left:calc(var(--cw) / -2);
+  bottom:0;height:calc(var(--sb) + 2px);background:var(--gblue)}
