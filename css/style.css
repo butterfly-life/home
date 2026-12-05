@@ -2597,3 +2597,64 @@ html.hero-flow #hero.hero{overflow-x:clip;overflow-y:visible}
 @supports (color:color(display-p3 0 0 0)){#story{--gblue:color(display-p3 .5647 .8196 .9176)}}
 #story .story-grid::after{content:"";position:absolute;z-index:-1;left:50%;width:var(--cw);margin-left:calc(var(--cw) / -2);
   bottom:0;height:calc(var(--sb) + 2px);background:var(--gblue)}
+
+/* ════════════════════════════════════════════════════════════════════
+   2026-12-05 介紹頁：
+   - 地球拿掉（蝴蝶與寄主植物照常輪播）
+   - 文字改白色
+   - 和摘要之間的距離縮短：介紹上方加高的部分＝雲朵疊進來的高度＋ 8px（原本＋ 48px），中間只有同一個水藍
+   ════════════════════════════════════════════════════════════════════ */
+.g-globe{display:none}
+.g-text,.g-text h2,.g-text p,.g-text dt,.g-text dd,.g-text .latin,.g-text .fam,.g-text .g-desc{color:#fff}
+.g-text dt{opacity:.82}
+.g-text .pill{color:#fff;background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.55)}
+.garden{--gtop:calc(112vw * 361 / 1279 * .4 + 8px)}
+
+/* ════════════════════════════════════════════════════════════════════
+   2026-12-05 知蝶百識：圖卡＋開場（兩叢植物左右分開）
+   --o：開場進度 0（植物蓋住圖卡）→ 1（完全分開），由 js/know-intro.js 設定；--mx／--my：滑鼠位置 −1～1
+   植物畫布 1800×1112（比例 1.6187）；兩叢合起來的範圍在畫布 x 18.7%–98.5%（中心 58.6%）、底部貼齊
+   左叢（後）內容右緣在畫布 83.6% → 往左移「畫布寬 × 0.25 ＋ 56vw」剛好整叢離開畫面；
+   右叢（前）內容左緣在 39.8% → 往右移「畫布寬 × 0.19 ＋ 58vw」；前面那叢轉得多、放大多 → 視差、偽 3D
+   ════════════════════════════════════════════════════════════════════ */
+.kn{--kblue:#90D1EA;--o:0;position:relative;height:250vh;background:var(--kblue)}
+@supports (color:color(display-p3 0 0 0)){.kn{--kblue:color(display-p3 .5647 .8196 .9176)}}
+.kn-pin{position:sticky;top:0;height:100vh;overflow:hidden;display:flex;align-items:center;justify-content:center;perspective:1400px}
+/* 圖卡：白底、藍綠框線；植物分開時從稍小、稍低的位置浮上來 */
+.kn-card{position:relative;z-index:1;width:min(1080px,calc(100vw - var(--gut) * 2));padding:clamp(28px,4vw,56px) clamp(22px,4.5vw,64px) clamp(30px,4vw,56px);
+  background:#fff;border:3px solid #3E9C8F;border-radius:26px;box-shadow:6px 8px 0 #3E9C8F;
+  opacity:clamp(0,calc(var(--o) * 1.6 - .2),1);transform:translateY(calc((1 - var(--o)) * 46px)) scale(calc(.94 + var(--o) * .06))}
+.kn-head{position:relative;display:flex;justify-content:center;align-items:center;gap:clamp(14px,2vw,26px);margin-bottom:clamp(24px,4vh,44px)}
+/* 標題兩側的小色塊（黃、黑、藍綠，左右對稱） */
+.kn-head::before,.kn-head::after{content:"";flex:none;width:58px;height:22px;
+  background:radial-gradient(closest-side,#F2CF3A 96%,#0000) 0 50%/16px 22px no-repeat,radial-gradient(closest-side,#1D1D1B 96%,#0000) 50% 50%/16px 22px no-repeat,radial-gradient(closest-side,#5FB3A3 96%,#0000) 100% 50%/16px 22px no-repeat}
+.kn-head::after{transform:scaleX(-1)}
+.kn .smoke-t{margin:0;color:#1F5F55;font-size:clamp(24px,2.3vw,34px)}
+.kn-grid{position:relative;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,64px);align-items:start}
+/* 左：分類列（藍綠色塊、白字） */
+.kn .kb-meta p{margin-bottom:12px;padding:12px 18px;border-radius:10px;background:#7FB5A6;color:#fff;font:700 15px/1.45 var(--hei)}
+.kn .kb-meta b{color:#fff;font-weight:900}
+.kn .kb-meta span{color:#fff}
+/* 右：說明文字＋右下角黃色虛線圓圈的 i */
+.kn .kb-txt p{color:#24302B;font-size:clamp(14px,1.05vw,16px);line-height:1.95}
+.kn .kb-txt p+p{margin-top:14px}
+.kn-i{position:absolute;right:-6px;bottom:-14px;width:62px;height:62px;border:4px dotted #F2C230;border-radius:50%;
+  display:grid;place-items:center;font:700 28px/1 Georgia,serif;color:#E0AE10;pointer-events:none}
+/* 植物：兩張同畫布疊在一起，底部貼齊，水平以「兩叢合起來的中心」對齊畫面中央 */
+.kn-plants{position:absolute;inset:0;z-index:2;pointer-events:none;transform-style:preserve-3d;
+  --ph:max(108vh,70vw);--pw:calc(var(--ph) * 1.6187)}
+.kn-plants img{position:absolute;left:50%;bottom:0;width:var(--pw);height:auto;max-width:none;will-change:transform}
+.kn-l{transform-origin:20% 100%;
+  transform:translate(calc(-58.6% - var(--o) * (var(--pw) * .25 + 56vw) - var(--mx,0) * 10px),calc(var(--o) * 8vh - var(--my,0) * 6px))
+    rotateY(calc(var(--o) * 24deg)) scale(calc(1 + var(--o) * .04))}
+.kn-r{transform-origin:98% 100%;
+  transform:translate(calc(-58.6% + var(--o) * (var(--pw) * .19 + 58vw) - var(--mx,0) * 24px),calc(var(--o) * 14vh - var(--my,0) * 12px))
+    rotateY(calc(var(--o) * -30deg)) scale(calc(1 + var(--o) * .16))}
+/* 手機、窄螢幕：不釘住（圖卡內容可能比畫面高），依圖卡進入畫面的程度開場；分類與說明改成上下排 */
+@media (max-width:860px){
+  .kn{height:auto;padding:12vh 0}
+  .kn-pin{position:relative;height:auto;min-height:100vh;overflow:visible;overflow-x:clip}
+  .kn-grid{grid-template-columns:minmax(0,1fr)}
+  .kn-i{width:50px;height:50px;font-size:22px;bottom:-22px}
+}
+@media (prefers-reduced-motion:reduce){.kn{--o:1}}

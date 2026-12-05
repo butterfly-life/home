@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Noto+Sans+TC:wght@100..900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261203b">
+<link rel="stylesheet" href="css/style.css?v=20261205a">
 </head>
 <body>
 
@@ -147,13 +147,14 @@
   <div class="dock" id="dock">
     
   </div>
-  <div class="dock-space">
-    <h2 class="smoke-t" id="smokeT" data-en="Butterfly Knowledge">知蝶百識</h2>
-  </div>
-
-  <!-- 概說：黑色標籤列＋大字內文 -->
-  <div class="kb" id="k-body" data-bg="#F6F4EF">
-    <div class="wrap kb-grid">
+  <!-- 知蝶百識（2026-12-05 依設計稿）：白底、藍綠色框線的圖卡（標題＋分類＋說明），背景延續介紹的水藍
+       開場：兩叢植物（assets/know/plants-l.png 在後、plants-r.png 在前，兩張同一個畫布、疊在一起就是設計稿的擺放）先蓋住圖卡，
+       往下捲時左右分開露出圖卡；前面那叢移得多、轉得多，後面那叢移得少 → 視差、偽 3D（js/know-intro.js） -->
+  <div class="kn" id="kIntro">
+    <div class="kn-pin">
+      <div class="kn-card">
+        <div class="kn-head"><h2 class="smoke-t" id="smokeT" data-en="Butterfly Knowledge">知蝶百識</h2></div>
+        <div class="kn-grid">
       <div class="kb-meta" data-tx="stagger">
         <p data-en-html="&lt;b&gt;Class&lt;/b&gt;&lt;span&gt;Insecta · Lepidoptera&lt;/span&gt;"><b>分類</b><span>昆蟲綱・鱗翅目</span></p>
         <p data-en-html="&lt;b&gt;Lepidoptera&lt;/b&gt;&lt;span&gt;Butterflies and moths, ~200,000 species&lt;/span&gt;"><b>鱗翅目</b><span>蝴蝶與蛾，約二十萬種</span></p>
@@ -163,6 +164,13 @@
       <div class="kb-txt">
         <p data-tx="lines" data-en="Butterflies live almost everywhere — from seashores to high mountains, from deserts to the polar circles. Adults visit flowers for nectar and help pollinate plants; many species skip nectar and feed on rotting fruit, carrion or dung instead, helping nature recycle its materials.">蝴蝶的分布非常廣，從海邊到高山、由沙漠至極地圈，都有不同的蝴蝶生存其中。成蟲會訪花吸蜜，幫助植物傳授花粉；也有許多種類不吸花蜜，而是吸食腐果或動物死屍、排遺，幫助自然界完成物質循環。</p>
         <p data-tx="lines" data-en="Both adults and caterpillars are food for birds, lizards, spiders and more, while most caterpillars feed on plants — making butterflies an indispensable part of the food web.">牠們的成蟲和幼蟲，也是鳥、蜥蜴、蜘蛛等動物的食物；而大部分幼蟲又取食植物，所以蝴蝶是食物網中不可少的一份子。</p>
+      </div>
+          <span class="kn-i" aria-hidden="true">i</span>
+        </div>
+      </div>
+      <div class="kn-plants" aria-hidden="true">
+        <img class="kn-l" src="assets/know/plants-l.png" alt="">
+        <img class="kn-r" src="assets/know/plants-r.png" alt="">
       </div>
     </div>
   </div>
@@ -387,7 +395,8 @@
 <div class="swarm" id="swarm" aria-hidden="true"></div>
 
 <script src="js/main.js?v=20261202f"></script>
-<script src="js/fx.js?v=20261202a"></script>
+<script src="js/fx.js?v=20261205a"></script>
+<script src="js/know-intro.js?v=20261205a"></script>
 <script src="js/dots.js?v=20261123b"></script>
 <script src="js/hero-depth.js?v=20261202c"></script>
 <script src="js/pupa.js?v=20261202a"></script>

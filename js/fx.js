@@ -313,7 +313,9 @@
       };
       render();
       document.addEventListener('langchange', () => { const on = st.classList.contains('in'); st.classList.remove('in'); render(); if (on) requestAnimationFrame(() => st.classList.add('in')); });
-      if ('IntersectionObserver' in window) new IntersectionObserver(es => es.forEach(e => {
+      // 2026-12-05：放在「知蝶百識」圖卡裡時，改由開場特效（js/know-intro.js）在植物分開後才播放
+      if (st.closest('.kn')) { /* know-intro.js 控制 */ }
+      else if ('IntersectionObserver' in window) new IntersectionObserver(es => es.forEach(e => {
         if (e.isIntersecting && e.intersectionRatio > .6) st.classList.add('in');
         else if (!e.isIntersecting) st.classList.remove('in');
       }), { threshold: [0, .6] }).observe(st);
