@@ -14,7 +14,9 @@
   const clamp01 = v => Math.max(0, Math.min(1, v));
   const ease = t => t * t * (3 - 2 * t);
   const pinned = () => getComputedStyle(pin).position === 'sticky';
-  const RUN = .9;                                            // 開場要捲多少距離（畫面高的倍數）
+  const RUN = 1.4;                                           // 釘住期間要捲多少距離（畫面高的倍數）：前段靜置、後段退場
+  const HOLD = .38;                                          // 前 38% 植物靜置不動（蓋住圖卡），之後才左右分開退場
+  const padTop = () => parseFloat(getComputedStyle(kn).paddingTop) || 0;
   let tx = 0, ty = 0, mx = 0, my = 0, lastO = -1;
   addEventListener('pointermove', e => { tx = e.clientX / innerWidth * 2 - 1; ty = e.clientY / innerHeight * 2 - 1; }, { passive: true });
 
@@ -23,7 +25,7 @@
     if (!pinned()) { kn.style.height = ''; pin.style.top = ''; return; }
     const ph = pin.offsetHeight, vh = innerHeight;
     pin.style.top = Math.max(0, (vh - ph) / 2) + 'px';
-    kn.style.height = (ph + vh * RUN) + 'px';
+    kn.style.height = (padTop() + ph + vh * RUN) + 'px';      // 上方留白＋釘住區塊＋捲動距離
   };
   addEventListener('resize', layout);
   addEventListener('load', layout);
@@ -38,9 +40,9 @@
     if (reduce) p = 1;
     else if (pinned()) {                                      // 釘住期間的捲動進度
       const start = parseFloat(pin.style.top) || 0;
-      p = clamp01((start - r.top) / Math.max(1, r.height - pin.offsetHeight));
+      p = clamp01((start - (r.top + padTop())) / Math.max(1, r.height - padTop() - pin.offsetHeight));
     } else p = clamp01((vh * .95 - r.top) / (vh * .75));     // 手機：圖卡從畫面下方進來的程度
-    const o = ease(clamp01((p - .04) / .8));
+    const o = ease(clamp01((p - HOLD) / (1 - HOLD - .04)));  // 靜置 → 退場
     mx += (tx - mx) * .06; my += (ty - my) * .06;
     if (Math.abs(o - lastO) > .0005) { kn.style.setProperty('--o', o.toFixed(4)); lastO = o; }
     kn.style.setProperty('--mx', mx.toFixed(3)); kn.style.setProperty('--my', my.toFixed(3));

@@ -2717,3 +2717,14 @@ html.hero-flow #hero.hero{overflow-x:clip;overflow-y:visible}
 .kn-head::before,.kn-head::after{width:4.29em;height:2.05em;background:url(../assets/know/trees-l.png) center/contain no-repeat;transform:none}
 .kn-head::after{background-image:url(../assets/know/trees-r.png)}
 @media (max-width:560px){.kn-head{gap:.6em}.kn-head::before,.kn-head::after{width:3.2em;height:1.53em}}
+
+/* 2026-12-12 知蝶百識植物：輪廓超出區塊，和前後區塊交疊（不再被切掉）
+   - 整段不裁切上下（只裁左右，避免橫向捲軸）；知識整段疊在介紹上面 → 植物頂端可以蓋到介紹的下緣
+   - 植物稍微縮小（高 max(84vh, 62vw)），上方多留 14vh 水藍，和介紹的按鈕不會擠在一起
+   - 植物底部往下超出 7vh，疊到下一段（水藍 → 米色的過渡）上，圖卡下方不會留一段空白 */
+.learn{position:relative;z-index:2}
+.kn{overflow:visible;overflow-x:clip;padding-top:14vh}
+.kn-plants{--ph:max(84vh,62vw)}
+.kn-plants img{bottom:-7vh}
+.kn-fade{position:relative;z-index:0}
+@media (max-width:860px){.kn{padding-top:10vh}.kn-plants{--ph:max(70vh,120vw)}.kn-plants img{bottom:-4vh}}
