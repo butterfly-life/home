@@ -804,10 +804,11 @@
     const h = hero.getBoundingClientRect(), l = logo.getBoundingClientRect();
     logoBox = { x: l.left - h.left + l.width / 2, y: l.top - h.top + l.height * .5, rx: l.width * .48, ry: l.height * .5 };
   };
+  // 2026-12-12：SVG 座標 → 首頁座標。改用 LOGO 的外框位置按比例換算（viewBox -40 -40 820 700），
+  // 不用 getScreenCTM：iPad 的 Safari 在 LOGO 有 3D 傾斜時算出來的位置不對，蝴蝶會出現在畫面外
   const toHero = ([x, y]) => {
-    const m = logo.getScreenCTM(), h = hero.getBoundingClientRect();
-    const p = new DOMPoint(x, y).matrixTransform(m);
-    return [p.x - h.left, p.y - h.top];
+    const l = logo.getBoundingClientRect(), h = hero.getBoundingClientRect();
+    return [l.left - h.left + (x + 40) / 820 * l.width, l.top - h.top + (y + 40) / 700 * l.height];
   };
   // 依畫面大小縮放蝴蝶與飛行距離：桌機 1，手機約 0.42（蝴蝶與 LOGO 的比例維持一致）
   const viewScale = () => Math.max(.42, Math.min(1, Math.min(innerWidth, innerHeight * 1.5) / 1440));
@@ -1126,8 +1127,11 @@
       const under = !mobile && x < textR && y - h * .5 < text.offsetTop + text.offsetHeight;   // 經過文字底下時淡掉
       el.style.width = w + 'px'; el.style.height = h + 'px';
       el.style.transform = `translate3d(${x - w / 2}px, ${y - h + (1 - show) * 60}px, 0) rotate(${th * 180 / Math.PI}deg) rotateY(${th * 180 / Math.PI * .4}deg) scale(${1 - off * .38})`;
-      el.style.opacity = vis ? show * (under ? .22 : 1) : 0;
-      el.style.visibility = vis ? '' : 'hidden';            // 不設 visible，換頁隱藏時才會一起藏起來
+      // 2026-12-12：轉到下方時，在碰到介紹的下緣之前就完全淡出 → 不會露出被下緣切掉的一小截
+      const edge = clamp01((H - y) / (h * .3));
+      const op = vis ? show * (under ? .22 : 1) * edge : 0;
+      el.style.opacity = op;
+      el.style.visibility = op > 0 ? '' : 'hidden';          // 不設 visible，換頁隱藏時才會一起藏起來
       el.style.filter = `brightness(${1 - .25 * off}) saturate(${1 - .3 * off}) blur(${(off * 1.2).toFixed(2)}px)`;
     };
     groups.forEach((g, i) => {

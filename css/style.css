@@ -2658,3 +2658,62 @@ html.hero-flow #hero.hero{overflow-x:clip;overflow-y:visible}
   .kn-i{width:50px;height:50px;font-size:22px;bottom:-22px}
 }
 @media (prefers-reduced-motion:reduce){.kn{--o:1}}
+
+/* ════════════════════════════════════════════════════════════════════
+   2026-12-12 修正
+   ════════════════════════════════════════════════════════════════════ */
+/* 摘要 → 介紹：交界那一條細縫拿掉（雲朵下緣後面的水藍往下多蓋 6px，壓在介紹的上緣上；雲朵位置不變） */
+#story .story-grid::after{bottom:-6px;height:calc(var(--sb) + 8px)}
+
+/* 知蝶百識：
+   - 釘住的區塊＝圖卡＋上下 6vh（高度由 js 設定）→ 圖卡下方不再空一大段
+   - 整段裁掉超出的部分：植物比釘住的區塊高，往上超出時不會蓋到介紹
+   - 圖層：右叢在下、左叢在上（index.html 的順序）；不用 3D 旋轉（避免兩叢互相切掉一塊、底部傾斜留白）
+     左叢（上層、前）移得遠、從底部放大 14%；右叢（下層、後）移得近、放大 4% → 視差；底部永遠貼齊
+   - 移動距離：左叢內容右緣在畫布 83.6%（放大後再往右多 0.089 畫布寬）→ 往左「畫布寬 × 0.36 ＋ 64vw」整叢離開畫面；
+     右叢內容左緣在 39.8%（放大後往左多 0.023 畫布寬）→ 往右「畫布寬 × 0.24 ＋ 64vw」 */
+.kn{height:auto;overflow:clip}
+.kn-pin{height:auto;padding:6vh 0;overflow:visible;overflow-x:clip;perspective:none}
+.kn-plants{transform-style:flat}
+.kn-plants img{bottom:-2px}
+.kn-l{transform-origin:20% 100%;
+  transform:translateX(calc(-58.6% - var(--o) * (var(--pw) * .36 + 64vw) - var(--mx,0) * 24px)) scale(calc(1 + var(--o) * .14))}
+.kn-r{transform-origin:98% 100%;
+  transform:translateX(calc(-58.6% + var(--o) * (var(--pw) * .24 + 64vw) - var(--mx,0) * 10px)) scale(calc(1 + var(--o) * .04))}
+@media (max-width:860px){
+  .kn{padding:6vh 0 0}
+  .kn-pin{min-height:0;padding:6vh 0}
+}
+/* 知蝶百識（水藍）→ 生活史（米色）的過渡：由水藍漸變成米色 */
+.kn-fade{--kblue:#90D1EA;height:16vh;background:linear-gradient(var(--kblue),var(--paper))}
+@supports (color:color(display-p3 0 0 0)){.kn-fade{--kblue:color(display-p3 .5647 .8196 .9176)}}
+
+/* 六種蝴蝶輪播：改用左右箭頭切換（不再用捲動輪替），點一下蝴蝶才彈出成長型態 */
+.kgs-pin{position:relative}
+.kgs-stage{cursor:pointer}
+.kgs-stage:focus-visible{outline:2px dashed #0F7652;outline-offset:8px;border-radius:12px}
+.kgs-arr{position:absolute;top:50%;z-index:5;width:52px;height:52px;margin-top:-26px;border:1.5px solid #0F7652;border-radius:50%;
+  background:rgba(255,255,255,.75);color:#0F7652;font:400 30px/1 var(--serif);cursor:pointer;display:grid;place-items:center;
+  transition:background .3s ease,color .3s ease,transform .3s ease}
+.kgs-arr:hover,.kgs-arr:focus-visible{background:#0F7652;color:#fff}
+.kgs-arr:active{transform:scale(.94)}
+.kgs-prev{left:clamp(14px,5vw,72px)}
+.kgs-next{right:clamp(14px,5vw,72px)}
+.kgs-hint{position:absolute;left:0;right:0;bottom:calc(clamp(30px,6vh,56px) + 46px);margin:0;text-align:center;font-size:13px;letter-spacing:.14em;color:var(--txt-mute);pointer-events:none}
+@media (max-width:860px){.kgs-arr{width:42px;height:42px;margin-top:-21px;font-size:24px}}
+
+/* 首頁蝴蝶（觸控裝置：平板、手機）：iPad 的 Safari 遇到「3D 旋轉＋裁切」的翅膀會顯示不正常 →
+   觸控裝置改用平面的左右壓扁模擬拍翅（翅膀角度 --wa 越大，翅膀看起來越窄），不用 3D */
+@media (pointer:coarse){
+  .fly .bf{perspective:none}
+  .fly .bf-3d{transform-style:flat}
+  .fly .bf .wl,.fly .bf .wr{transform:scaleX(clamp(.22,calc(1 - var(--wa,0) / 95),1))}
+  .fly.bask .bf .wl,.fly.bask .bf .wr{animation:none}
+}
+
+/* 2026-12-12 知蝶百識標題兩側的小樹（assets/know/trees-l.png、trees-r.png，取代原本的色點；保留 Display P3）
+   依設計稿：每組小樹寬約標題字寬的 0.77、高約 2 個字高，和標題之間約一個字寬的間距；尺寸跟著標題字級（em）縮放 */
+.kn-head{font-size:clamp(24px,2.3vw,34px);gap:1em}
+.kn-head::before,.kn-head::after{width:4.29em;height:2.05em;background:url(../assets/know/trees-l.png) center/contain no-repeat;transform:none}
+.kn-head::after{background-image:url(../assets/know/trees-r.png)}
+@media (max-width:560px){.kn-head{gap:.6em}.kn-head::before,.kn-head::after{width:3.2em;height:1.53em}}

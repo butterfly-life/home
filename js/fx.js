@@ -464,43 +464,44 @@
         imgs.slice(0, 3).map((im, k) => `<figure class="kgs-sat kgs-s${k}">${im.outerHTML}<figcaption data-en="${STAGE[k][1]}">${STAGE[k][0]}</figcaption></figure>`).join('') +
         `</div></section>`;
     });
-    // 2026-11-23：最後的「型態分類」畫面拿掉（型態分類段落已刪除）→ 只剩六種蝴蝶、進度條 01–06
+    // 2026-12-12：不再用捲動輪替 → 這一段只有一個畫面高；用左右箭頭（或下方節點）切換蝴蝶，點一下蝴蝶才彈出卵、幼蟲、蛹
     const n = screens.length;
-    box.style.height = (n * 90 + 30) + 'vh';
+    box.style.height = '100vh';
     box.innerHTML = `<div class="kgs-pin"><div class="kgs-track">${screens.join('')}</div>` +
+      `<button type="button" class="kgs-arr kgs-prev" aria-label="上一隻" data-en-label="Previous butterfly">‹</button>` +
+      `<button type="button" class="kgs-arr kgs-next" aria-label="下一隻" data-en-label="Next butterfly">›</button>` +
+      `<p class="kgs-hint" data-en="Tap the butterfly to see how it grows">點一下蝴蝶，看牠的成長型態</p>` +
       `<div class="kgs-bar"><i class="kgs-fill"></i>${screens.map((_, i) => `<button type="button" class="kgs-dot" data-i="${i}" style="left:${(i / (n - 1) * 100).toFixed(2)}%" aria-label="${rows[i].querySelector('.kg-name b').textContent}"><span>${String(i + 1).padStart(2, '0')}</span></button>`).join('')}</div></div>`;
     kg.querySelector('.wrap').appendChild(box);
     grid.hidden = true;
     const scs = [...box.querySelectorAll('.kgs-sc')], dots = [...box.querySelectorAll('.kgs-dot')];
-    // 點進度條上的節點 → 捲到那一隻蝴蝶的位置（畫面是依捲動位置切換的，捲到該段的中間）
-    box.querySelector('.kgs-bar').addEventListener('click', e => {
-      const d = e.target.closest('.kgs-dot');
-      if (!d) return;
-      const top = box.getBoundingClientRect().top + scrollY, room = Math.max(1, box.offsetHeight - innerHeight);
-      scrollTo({ top: top + (+d.dataset.i + .5) / n * room, behavior: reduce ? 'auto' : 'smooth' });
-    });
-    // 游標靠近主圖 → 彈出三個階段、成蟲變灰
+    const S = { box, track: box.querySelector('.kgs-track'), fill: box.querySelector('.kgs-fill'), scs, dots, n, cur: -1 };
+    S.go = i => {
+      i = ((i % n) + n) % n;                                  // 到最後一隻再按「下一隻」回到第一隻
+      if (i === S.cur) return;
+      S.cur = i;
+      S.fill.style.transform = `scaleX(${(i / (n - 1)).toFixed(4)})`;
+      S.track.style.transform = `translateX(${-i * 100}%)`;
+      scs.forEach((sc, k) => { sc.classList.toggle('on', k === i); sc.classList.remove('reveal'); });
+      dots.forEach((d, k) => { d.classList.toggle('on', k === i); d.classList.toggle('past', k < i); });
+    };
+    box.querySelector('.kgs-prev').addEventListener('click', () => S.go(S.cur - 1));
+    box.querySelector('.kgs-next').addEventListener('click', () => S.go(S.cur + 1));
+    box.querySelector('.kgs-bar').addEventListener('click', e => { const d = e.target.closest('.kgs-dot'); if (d) S.go(+d.dataset.i); });
+    // 點一下主圖（成蟲）→ 彈出三個階段、成蟲變灰；再點一下收回（觸控裝置也能用）
     scs.forEach(sc => {
       const st = sc.querySelector('.kgs-stage');
       if (!st) return;
-      st.addEventListener('pointerenter', () => sc.classList.add('reveal'));
-      st.addEventListener('pointerleave', () => sc.classList.remove('reveal'));
+      st.setAttribute('role', 'button'); st.tabIndex = 0;
+      const toggle = () => sc.classList.toggle('reveal');
+      st.addEventListener('click', toggle);
+      st.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
     });
-    return { box, track: box.querySelector('.kgs-track'), fill: box.querySelector('.kgs-fill'), scs, dots, n, cur: -1 };
+    return S;
   })();
   const drawShow = () => {
     const s = kgShow;
-    if (!s) return;
-    const r = s.box.getBoundingClientRect();
-    if (!inView(r)) return;
-    const p = reduce ? 0 : pinP(r), i = Math.min(s.n - 1, Math.floor(p * s.n));
-    if (i === s.cur) return;
-    // 進度線只停在節點上（不會停在兩個節點中間）；換畫面時用 CSS 轉場延遲、平滑地走到下一個節點
-    s.fill.style.transform = `scaleX(${(i / (s.n - 1)).toFixed(4)})`;
-    s.cur = i;
-    s.track.style.transform = `translateX(${-i * 100}%)`;
-    s.scs.forEach((sc, k) => sc.classList.toggle('on', k === i));
-    s.dots.forEach((d, k) => { d.classList.toggle('on', k === i); d.classList.toggle('past', k < i); });
+    if (s && s.cur < 0) s.go(0);                              // 一開始停在第一隻；之後只由箭頭／節點切換
   };
   const drawGrow = () => {
     drawGrowHead();
