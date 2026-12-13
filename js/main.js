@@ -1100,9 +1100,10 @@
   const DUR = reduce ? 0 : 1500;
 
   const render = () => {
-    const W = garden.clientWidth, H = garden.clientHeight, mobile = W < 768;
+    const W = garden.clientWidth, H = garden.clientHeight, mobile = W < 768 || W / H < 1.1;   // 2026-12-13：直向的平板也改成「主體在文字下方」（原本擠在文字右側，蝴蝶太小）
+    const tablet = mobile && W >= 768;
     const R = Math.max(W * (mobile ? 1.1 : .66), 520);
-    const top = H * (mobile ? .8 : .78);
+    const top = H * (tablet ? .88 : mobile ? .8 : .78);       // 平板：主體底部放低一點，讓蝴蝶與寄主植物有更大的空間
     let gh = Math.min(top - 90, W * (mobile ? .9 : .5));
     // 文字不壓主體：桌機把主體放在文字右側，手機放在文字下方
     const textR = text.offsetLeft + text.offsetWidth + 28;

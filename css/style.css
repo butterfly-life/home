@@ -2728,3 +2728,6 @@ html.hero-flow #hero.hero{overflow-x:clip;overflow-y:visible}
 .kn-plants img{bottom:-7vh}
 .kn-fade{position:relative;z-index:0}
 @media (max-width:860px){.kn{padding-top:10vh}.kn-plants{--ph:max(70vh,120vw)}.kn-plants img{bottom:-4vh}}
+/* 2026-12-13 知蝶百識植物：底部貼齊畫面底（釘住時 --below＝釘住區塊下方到畫面底的距離，由 js 設定）；上方留白也由 js 依植物高度設定 */
+.kn-plants img{bottom:calc(-1 * var(--below,0px))}
+@media (max-width:860px){.kn-plants img{bottom:-4vh}}
