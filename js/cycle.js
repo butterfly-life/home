@@ -42,11 +42,17 @@
   const layout = () => {
     stack = isStack();
     lc.classList.toggle('lc-stack', stack);
-    if (stack) { lc.style.height = ''; canvas.style.height = ''; canvas.style.transform = ''; boxes.forEach(b => { b.style.top = ''; }); return; }
+    if (stack) { lc.style.height = ''; canvas.style.height = ''; canvas.style.transform = ''; lc.style.removeProperty('--lch'); boxes.forEach(b => { b.style.top = ''; }); return; }
     const vh = innerHeight, H = lc.clientWidth * RATIO;
-    canvas.style.height = H + 'px';                         // 背景高度由這裡設定（不用 CSS aspect-ratio：舊版 iPad Safari 不支援）
-    T = Math.max(0, H - vh);                                // 背景要往上移的總距離
+    lc.style.setProperty('--lch', H + 'px');                // 背景圖的高度（不用 CSS aspect-ratio：舊版 iPad Safari 不支援）
+    canvas.style.height = H + 'px';
     spread(H);
+    // 最後一段小標排在成蟲下面，可能超出背景圖 → 整個畫面往下加長到放得下它（再留底部漸層的空間）；
+    // 加長的部分由背景圖最底下那一段往下延伸（.lc-canvas 的背景），和圖接在一起看不出接縫
+    const next = lc.querySelector('.lc-next');
+    const CH = next ? Math.max(H, next.offsetTop + next.offsetHeight + vh * .14) : H;
+    canvas.style.height = CH + 'px';
+    T = Math.max(0, CH - vh);                               // 背景要往上移的總距離（到最底：最後一段小標完整出現）
     lc.style.height = (vh + Math.max(T * 2.6, vh * 4.2)) + 'px';   // 捲動距離：讓四個階段一個一個出現，中間留足夠的停頓
   };
   addEventListener('resize', layout);

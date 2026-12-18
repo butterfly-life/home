@@ -2876,3 +2876,14 @@ html.hero-flow #hero.hero{overflow:hidden}
 .lc-st .lc-tx{width:clamp(300px,40%,600px)}
 .lc-intro .lc-tx{width:clamp(300px,30%,520px)}
 .lc.lc-stack .lc-tx{width:auto}
+/* 2026-12-18 知蝶百識標題旁的小樹縮小：原圖只有 155×74，放太大會看到邊緣鋸齒 →
+   高約 1.15 個字（最大字級時約 82×39px，高解析螢幕上剛好接近原圖尺寸，邊緣平滑）；和標題的距離縮短為約半個字 */
+.kn-head{gap:.55em}
+.kn-head::before,.kn-head::after{width:2.41em;height:1.15em}
+@media (max-width:560px){.kn-head{gap:.45em}.kn-head::before,.kn-head::after{width:2.1em;height:1em}}
+/* 2026-12-18 生活史畫面加長（放得下最後一段小標）：
+   - 背景圖、擺動的植物、各區的定位層都固定為「背景圖的高度」（--lch，由 js 設定）→ 方形與文字的位置不會因為畫面加長而跑掉
+   - 加長出來的部分：.lc-canvas 的背景用同一張圖、只取最底下一小段往下拉長 → 接續圖的底部，看不出接縫 */
+.lc:not(.lc-stack) .lc-bg,.lc:not(.lc-stack) .lc-sw,.lc:not(.lc-stack) .lc-blocks{bottom:auto;height:var(--lch,100%)}
+.lc:not(.lc-stack) .lc-canvas{background:url(../assets/cycle/bg.jpg) 0 100%/100% 6000% no-repeat}
+.lc.lc-stack .lc-canvas{background:none}
