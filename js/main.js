@@ -1007,6 +1007,10 @@
   // 聽整個視窗：摘要的漣漪層蓋在首頁上方，首頁本身收不到滑鼠
   addEventListener('pointermove', e => { if (heroInView) heroPoint(e); }, { passive: true });
   addEventListener('pointerdown', e => { if (heroInView) heroPoint(e); }, { passive: true });
+  // 2026-12-18 觸控（平板、手機）：手指一滑動瀏覽器就改成捲動、pointer 事件會中斷 → 另外聽 touch 事件，蝴蝶跟著手指飛
+  const onTouch = e => { if (heroInView && e.touches && e.touches[0]) heroPoint(e.touches[0]); };
+  addEventListener('touchstart', onTouch, { passive: true });
+  addEventListener('touchmove', onTouch, { passive: true });
   document.documentElement.addEventListener('pointerleave', () => { heroMouse = null; });
   hero.addEventListener('pagevisible', () => { heroInView = true; if (flies.length) runFlies(); });
   hero.addEventListener('pagehidden', () => { heroInView = false; });

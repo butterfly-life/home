@@ -18,6 +18,11 @@
     px = e.clientX; py = e.clientY;
   }, { passive: true });
   document.addEventListener('pointerleave', () => { tx = ty = 0; px = py = -9999; });
+  // 2026-12-18 觸控：手指在畫面上滑動時，LOGO 與山景圖層一樣跟著傾斜、錯開；手指離開後慢慢回正
+  const onTouch = e => { const t = e.touches && e.touches[0]; if (!t) return; tx = t.clientX / innerWidth * 2 - 1; ty = t.clientY / innerHeight * 2 - 1; };
+  addEventListener('touchstart', onTouch, { passive: true });
+  addEventListener('touchmove', onTouch, { passive: true });
+  addEventListener('touchend', () => { tx = ty = 0; }, { passive: true });
 
   /* ---------- LOGO 上的植物：游標靠近時變回彩色，離開 0.6 秒後慢慢褪成灰褐色 ----------
      SVG 的濾鏡不能直接做轉場，所以準備 7 階「從原色到灰褐色」的濾鏡，每株植物依目前程度一階一階換過去 */

@@ -2731,3 +2731,92 @@ html.hero-flow #hero.hero{overflow-x:clip;overflow-y:visible}
 /* 2026-12-13 知蝶百識植物：底部貼齊畫面底（釘住時 --below＝釘住區塊下方到畫面底的距離，由 js 設定）；上方留白也由 js 依植物高度設定 */
 .kn-plants img{bottom:calc(-1 * var(--below,0px))}
 @media (max-width:860px){.kn-plants img{bottom:-4vh}}
+
+/* ════════════════════════════════════════════════════════════════════
+   2026-12-18 平板／手機相容性修正：不再使用 overflow:clip
+   部分 iPad／iPhone 的 Safari 不支援「只裁左右（overflow-x:clip）＋上下不裁」→ 退回成上下也裁掉：
+   雲朵在摘要的下緣被切成一條直線、知識區的植物被裁在小範圍裡（左右開場看不到）。
+   改法：需要「只裁左右」的地方，各自包一層 overflow:hidden 的框，框的上下範圍大到不會切到任何東西；
+   原本的區塊本身改成完全不裁切（也不影響黏在畫面上的 sticky）
+   ════════════════════════════════════════════════════════════════════ */
+/* 摘要：區塊本身不裁切；雲朵外框＝全寬、上下剛好是雲朵的範圍、超出左右的部分裁掉；雲朵畫在 ::before（寬 --cw，三段式 border-image） */
+#story.story{overflow:visible}
+#story .story-grid>.story-arch{left:0;right:0;width:auto;margin-left:0;overflow:hidden;border:0;border-image:none;background:none;box-sizing:border-box}
+#story .story-grid>.story-arch::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:var(--cw);margin-left:calc(var(--cw) / -2);box-sizing:border-box;
+  border-style:solid;border-color:transparent;border-width:var(--capT) 0 var(--capB);
+  border-image:url(../assets/story-cloud.png?v=20261202b) 230 0 361 0 fill stretch}
+/* 雲朵上下緣後面墊的水藍：寬度改成區塊全寬（不超出畫面），不會撐出橫向捲軸 */
+#story .story-grid::before,#story .story-grid::after{left:0;right:0;width:auto;margin-left:0}
+/* 首頁：一般的上下左右都裁（雲朵上緣縫隙由摘要墊的水藍負責） */
+html.hero-flow #hero.hero{overflow:hidden}
+/* 知蝶百識：整段與釘住區塊都不裁切（sticky 正常）；植物外框＝全寬、往上延伸很高、底部對齊畫面底，只裁掉超出左右的部分 */
+.kn,.kn-pin{overflow:visible}
+.kn-plants{top:-300vh;bottom:calc(-1 * var(--below,0px));overflow:hidden}
+.kn-plants img{bottom:0}
+@media (max-width:860px){
+  .kn-pin{overflow:visible}
+  .kn-plants{bottom:-4vh}
+  .kn-plants img{bottom:0}
+}
+
+/* ════════════════════════════════════════════════════════════════════
+   2026-12-18 生活史（卵、幼蟲、蛹、成蟲）：依設計稿重做（js/cycle.js）
+   座標都是「背景原圖」的百分比（背景寬＝畫面寬，高依原圖比例 4224/4095）；方形 15% 寬，對應設計稿的四個正方形
+   方形：白底、3px 藍綠框線、同色位移陰影（同知蝶百識的圖卡參數）；文字在方形旁邊的溪流空白處
+   ════════════════════════════════════════════════════════════════════ */
+.lc{--lcline:#3E9C8F;position:relative;background:#E3F1EF;overflow:visible}
+.lc-stick{position:sticky;top:0;height:100vh;overflow:hidden}
+.lc-canvas{position:relative;width:100%;aspect-ratio:4095/4224;will-change:transform}
+.lc-bg{position:absolute;inset:0;background:url(../assets/cycle/bg.jpg) 0 0/100% 100% no-repeat}
+/* 植物的飄逸感：同一張背景，只露出植物那一塊（柔邊遮罩），以植物底部為軸非常小幅度地擺動 */
+.lc-sw{position:absolute;inset:0;background:url(../assets/cycle/bg.jpg) 0 0/100% 100% no-repeat;pointer-events:none;
+  animation:lcSway var(--sd,8s) ease-in-out var(--sdl,0s) infinite alternate;will-change:transform}
+.lc-sw1{--sd:7.5s;transform-origin:14% 22%;-webkit-mask:radial-gradient(ellipse 30% 17% at 15% 9%,#000 45%,#0000 100%);mask:radial-gradient(ellipse 30% 17% at 15% 9%,#000 45%,#0000 100%)}
+.lc-sw2{--sd:6.4s;--sdl:-2s;transform-origin:30% 60%;-webkit-mask:radial-gradient(ellipse 18% 20% at 30% 38%,#000 45%,#0000 100%);mask:radial-gradient(ellipse 18% 20% at 30% 38%,#000 45%,#0000 100%)}
+.lc-sw3{--sd:9s;--sdl:-4s;transform-origin:26% 88%;-webkit-mask:radial-gradient(ellipse 24% 13% at 26% 73%,#000 45%,#0000 100%);mask:radial-gradient(ellipse 24% 13% at 26% 73%,#000 45%,#0000 100%)}
+.lc-sw4{--sd:7s;--sdl:-1s;transform-origin:84% 44%;-webkit-mask:radial-gradient(ellipse 18% 11% at 84% 32%,#000 45%,#0000 100%);mask:radial-gradient(ellipse 18% 11% at 84% 32%,#000 45%,#0000 100%)}
+@keyframes lcSway{from{transform:rotate(-.32deg) skewX(.22deg)}to{transform:rotate(.32deg) skewX(-.22deg)}}
+.lc-blocks{position:absolute;inset:0}
+.lc-st{position:absolute;inset:0;pointer-events:none}
+.lc-sq{position:absolute;width:15%;aspect-ratio:1;margin:0;display:grid;place-items:center;padding:2.2%;
+  background:#fff;border:3px solid var(--lcline);border-radius:18px;box-shadow:6px 8px 0 var(--lcline)}
+.lc-sq img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain}
+.lc-tx{position:absolute;color:#2D4A43}
+.lc-no{margin:0 0 .5em;font:600 10px/1 var(--sans);letter-spacing:.22em;color:var(--lcline)}
+.lc-h{margin:0 0 .45em;font:900 clamp(18px,1.6vw,28px)/1.3 var(--title);letter-spacing:.06em;color:#1F5F55}
+.lc-p{margin:0;font-size:clamp(12px,.9vw,15px);line-height:1.8;letter-spacing:.04em;color:#2D4A43}
+/* 位置（設計稿） */
+.lc-intro .lc-tx{left:36%;top:6%;width:20%}
+.lc-s1 .lc-sq{left:30.8%;top:21.5%}  .lc-s1 .lc-tx{left:46.5%;top:36%;width:17%}
+.lc-s2 .lc-sq{left:62.6%;top:40.1%}  .lc-s2 .lc-tx{left:40.5%;top:47%;width:20%;text-align:right}
+.lc-s3 .lc-sq{left:30.8%;top:58.2%}  .lc-s3 .lc-tx{left:47.5%;top:60%;width:23%}
+.lc-s4 .lc-sq{left:62.6%;top:79.3%}  .lc-s4 .lc-tx{left:79.5%;top:80%;width:18%}
+.lc-next{position:absolute;left:79.5%;top:94.2%;width:19%;text-align:center}
+.lc-next h3{margin:0;font:700 clamp(16px,1.4vw,24px)/1.4 var(--title);letter-spacing:.08em;color:#1F5F55;white-space:nowrap}
+.lc-next p{margin:4px 0 0;font-size:12px;letter-spacing:.12em;color:#3E6B61}
+/* 進場：方形從所在的那一側滑進來、文字往上浮現；速度先快後慢（不是等速） */
+.lc-sq,.lc-tx,.lc-next{opacity:0;transition:opacity .8s ease,transform 1s cubic-bezier(.22,.61,.36,1)}
+.lc-left .lc-sq{transform:translateX(-70px)}
+.lc-right .lc-sq{transform:translateX(70px)}
+.lc-tx,.lc-next{transform:translateY(26px)}
+.lc-st.in .lc-sq,.lc-st.in .lc-tx,.lc-next.in{opacity:1;transform:none}
+.lc-st.in .lc-tx{transition-delay:.15s}
+/* 前後區塊的銜接：上方由前一段的顏色漸變進來，底部漸變成下一段（六種蝴蝶）的淡綠 */
+.lc::before,.lc::after{content:"";position:absolute;left:0;right:0;z-index:3;pointer-events:none}
+.lc::before{top:0;height:12vh;background:linear-gradient(#E3F1EF,rgba(227,241,239,0))}
+.lc::after{bottom:0;height:14vh;background:linear-gradient(rgba(232,237,226,0),var(--alt))}
+.kn-fade{background:linear-gradient(var(--kblue),#E3F1EF)}
+/* 手機、直向平板：上下排；背景黏在後面、隨捲動從圖的上方移到下方；文字加一層淡淡的白底方便閱讀 */
+.lc.lc-stack .lc-stick{position:relative;height:auto;overflow:visible}
+.lc.lc-stack .lc-canvas{aspect-ratio:auto;height:auto;transform:none!important}
+.lc.lc-stack .lc-bg{position:sticky;inset:auto;top:0;width:100%;height:100vh;margin-bottom:-100vh;background-size:auto 130vh;background-position:55% var(--lcy,0%)}
+.lc.lc-stack .lc-sw{display:none}
+.lc.lc-stack .lc-blocks{position:relative;inset:auto;display:flex;flex-direction:column;gap:9vh;padding:16vh var(--gut) 18vh}
+.lc.lc-stack .lc-st{position:relative;inset:auto;display:flex;flex-direction:column;align-items:flex-start;gap:20px}
+.lc.lc-stack .lc-right{align-items:flex-end}
+.lc.lc-stack .lc-sq,.lc.lc-stack .lc-tx,.lc.lc-stack .lc-next{position:relative;left:auto;top:auto}
+.lc.lc-stack .lc-sq{width:min(44vw,240px);padding:16px}
+.lc.lc-stack .lc-tx{width:auto;max-width:540px;text-align:left;padding:16px 18px;border-radius:16px;background:rgba(255,255,255,.88)}
+.lc.lc-stack .lc-p{font-size:14px}
+.lc.lc-stack .lc-next{width:auto;align-self:center}
+@media (prefers-reduced-motion:reduce){.lc-sw{animation:none}.lc-sq,.lc-tx,.lc-next{opacity:1;transform:none;transition:none}}

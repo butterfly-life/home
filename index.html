@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Noto+Sans+TC:wght@100..900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261213a">
+<link rel="stylesheet" href="css/style.css?v=20261218b">
 </head>
 <body>
 
@@ -178,39 +178,49 @@
   <!-- 知蝶百識（水藍）→ 生活史（米色）：一段由水藍漸變成米色的過渡，兩段的顏色不會突然斷掉 -->
   <div class="kn-fade" aria-hidden="true"></div>
 
-  <!-- 生活史（四階段）：拿掉圖卡，每個階段「文字在上、圖在下」；
-       背景兩側各一棵靜止的樹（.st4-scene 跟著這一段黏在畫面上），落葉由 js/leaves.js 從樹冠邊緣的固定點放出來。
-       換樹：改 .tr-img 的 src；落葉出生點：data-pts（x,y 百分比，相對樹的圖，以「左邊那棵」為準，右邊那棵自動鏡像） -->
-  <div class="kc st4" id="k-cycle" data-bg="#F6F4EF">
-    <div class="st4-scene" id="st4Scene" aria-hidden="true">
-      <div class="tr tr-l" data-pts="88,40;78,57;45,60"><img class="tr-img" src="assets/trees/tree.svg" alt=""><div class="tr-leaves"></div></div>
-      <div class="tr tr-r" data-pts="88,40;78,57;45,60"><img class="tr-img" src="assets/trees/tree.svg" alt=""><div class="tr-leaves"></div></div>
+  <!-- 生活史（2026-12-18 依設計稿重做）：卵、幼蟲、蛹、成蟲四個介紹區，放在一張手繪森林與溪流的背景上
+       - 背景 assets/cycle/bg.jpg（原檔 4095×4224，保留 Display P3）；四個方形（白底、藍綠細框，同知蝶百識圖卡）放各階段的圖，文字在方形旁的溪流空白處
+       - 桌機：這一段黏在畫面上，往下捲時背景從頂部慢慢往下移到底部（方形與文字跟著背景一起移動）；捲到某個階段時，那一區才進場
+       - 手機、直向平板：四區改成上下排，背景一樣隨捲動從上往下移
+       - 背景上的植物（左側樹叢、右側草叢、上方樹冠）用原圖本身做小幅度的擺動（飄逸感），不另外畫新的植物
+       - 程式：js/cycle.js -->
+  <div class="lc" id="k-cycle" data-bg="#E3F1EF">
+    <div class="lc-stick">
+      <div class="lc-canvas">
+        <div class="lc-bg" aria-hidden="true"></div>
+        <i class="lc-sw lc-sw1" aria-hidden="true"></i><i class="lc-sw lc-sw2" aria-hidden="true"></i><i class="lc-sw lc-sw3" aria-hidden="true"></i><i class="lc-sw lc-sw4" aria-hidden="true"></i>
+        <div class="lc-blocks">
+          <article class="lc-st lc-intro">
+            <div class="lc-tx"><p class="lc-no" lang="en">METAMORPHOSIS · 4 STAGES</p>
+              <h4 class="lc-h" data-en="Complete Metamorphosis">完全變態</h4><p class="lc-p" data-en="Taiwan is home to more than 400 butterfly species, and the length of their life cycle varies with species and climate. A butterfly's life has four stages — egg, larva, pupa and adult — each completely different in form and habit. This is called complete metamorphosis.">臺灣的蝴蝶大約有 400 多種，生活史的長短會因種類及生長的氣候而不同。蝴蝶的一生分為卵、幼蟲、蛹、成蟲四個階段，四個階段的外觀、習性完全不同，稱為「完全變態」。</p></div>
+          </article>
+          <article class="lc-st lc-s1 lc-left">
+            <figure class="lc-sq"><img src="assets/kc-egg.png" alt="" loading="lazy"></figure>
+            <div class="lc-tx"><p class="lc-no" lang="en">STAGE 01 / 04</p>
+              <h4 class="lc-h" data-en="Egg">卵</h4><p class="lc-p" data-en="Females usually lay their eggs under the leaves the larvae will eat, sheltering them from predators, sun and rain. Eggs may be laid in clusters or one by one, and their shapes vary from species to species.">雌蝶通常將卵產在幼蟲會吃的葉子下面，以防止天敵及日曬雨淋。產卵的方式有群產與散產之分；卵的形狀也隨蝴蝶的種類而有不同的面貌。</p></div>
+          </article>
+          <article class="lc-st lc-s2 lc-right">
+            <figure class="lc-sq"><img src="assets/kc-larva.png" alt="" loading="lazy"></figure>
+            <div class="lc-tx"><p class="lc-no" lang="en">STAGE 02 / 04</p>
+              <h4 class="lc-h" data-en="Larva">幼蟲</h4><p class="lc-p" data-en="A caterpillar's skin cannot grow with its body, so it moults by wriggling free as it grows. Larvae have three pairs of thoracic legs, four pairs of prolegs and a pair of anal prolegs, and their colours vary by family: swallowtails are smooth and mostly green; danaids bear bold stripes and spots; nymphalids are rough-skinned; whites and yellows are covered in fine hairs.">幼蟲的外殼無法跟著身體一起長大，所以成長過程中會藉由蠕動來「蛻皮」。幼蟲有三對胸足、四對腹足及一對尾足，顏色也因科別而千變萬化：鳳蝶科光滑無毛、多為綠色；斑蝶類有亮麗對比的條紋、斑點；蛺蝶科體表粗糙；粉蝶科長有細細的絨毛。</p></div>
+          </article>
+          <article class="lc-st lc-s3 lc-left">
+            <figure class="lc-sq"><img src="assets/kc-pupa.png" alt="" loading="lazy"></figure>
+            <div class="lc-tx"><p class="lc-no" lang="en">STAGE 03 / 04</p>
+              <h4 class="lc-h" data-en="Pupa">蛹</h4><p class="lc-p" data-en="Before its final moult, the larva spins silk to anchor itself — the most fragile and dangerous time of its life. Pupae hanging upside down by the tail alone are &quot;suspended pupae&quot;, as in nymphalids and danaids; those also held by a silk girdle are &quot;girdled pupae&quot;, as in swallowtails and whites.">最後一次蛻皮前，幼蟲會吐絲把自己固定下來，這是最脆弱也最危險的時期。只有尾端固定、整個倒吊的是「吊蛹」，如蛺蝶、斑蝶；身上另有一條絲帶環繞支撐的是「帶蛹」，如鳳蝶、粉蝶。</p></div>
+          </article>
+          <article class="lc-st lc-s4 lc-right">
+            <figure class="lc-sq"><img src="assets/kc-adult.png" alt="" loading="lazy"></figure>
+            <div class="lc-tx"><p class="lc-no" lang="en">STAGE 04 / 04</p>
+              <h4 class="lc-h" data-en="Adult">成蟲</h4><p class="lc-p" data-en="A newly emerged butterfly's wings are wet and crumpled; it pumps body fluid into the veins to spread them, a process called wing expansion. The undersides are usually camouflaged, while the upper sides are bright for courtship; as it sips nectar, it also pollinates plants.">剛羽化的蝴蝶翅膀又濕又皺，要靠身體蠕動把體液送進翅脈，才能把翅膀推開，稱為「展翅」。翅膀腹面多是保護色，背面則色彩亮麗，主要用來求偶；吸食花蜜的同時，也替植物傳播花粉。</p></div>
+          </article>
+          <!-- 接到下一段「六種蝴蝶」的小標 -->
+          <div class="lc-next"><h3 data-en="Butterflies Have Many Faces??">蝴蝶也有十八變??</h3><p data-en="Try touching the butterfly.">觸碰蝴蝶試試。</p></div>
+        </div>
+      </div>
     </div>
-    <div class="st4-list">
-      <article class="st4-it">
-        <div class="st4-txt"><p class="st4-no"><span lang="en">STAGE 00</span><span lang="en">METAMORPHOSIS</span></p><h4 class="st4-h" data-tx="fade" data-en="Complete Metamorphosis">完全變態</h4><p class="st4-p" data-tx="fade" data-en="Taiwan is home to more than 400 butterfly species, and the length of their life cycle varies with species and climate. A butterfly's life has four stages — egg, larva, pupa and adult — each completely different in form and habit. This is called complete metamorphosis.">臺灣的蝴蝶大約有 400 多種，生活史的長短會因種類及生長的氣候而不同。蝴蝶的一生分為卵、幼蟲、蛹、成蟲四個階段，四個階段的外觀、習性完全不同，稱為「完全變態」。</p></div>
-        <figure class="st4-fig st4-num" data-tx="fade"><div class="st4-pic"><b>4</b><span data-en="stages">個階段</span></div><figcaption lang="en">LIFE CYCLE</figcaption></figure>
-      </article>
-      <article class="st4-it">
-        <div class="st4-txt"><p class="st4-no"><span lang="en">STAGE 01</span><span lang="en">EGG</span></p><h4 class="st4-h" data-tx="fade" data-en="Egg">卵</h4><p class="st4-p" data-tx="fade" data-en="Females usually lay their eggs under the leaves the larvae will eat, sheltering them from predators, sun and rain. Eggs may be laid in clusters or one by one, and their shapes vary from species to species.">雌蝶通常將卵產在幼蟲會吃的葉子下面，以防止天敵及日曬雨淋。產卵的方式有群產與散產之分；卵的形狀也隨蝴蝶的種類而有不同的面貌。</p></div>
-        <figure class="st4-fig" data-tx="fade"><div class="st4-pic"><img src="assets/kc-egg.png" alt="" loading="lazy"></div><figcaption lang="en">STAGE 1 / 4</figcaption></figure>
-      </article>
-      <article class="st4-it">
-        <div class="st4-txt"><p class="st4-no"><span lang="en">STAGE 02</span><span lang="en">LARVA</span></p><h4 class="st4-h" data-tx="fade" data-en="Larva">幼蟲</h4><p class="st4-p" data-tx="fade" data-en="A caterpillar's skin cannot grow with its body, so it moults by wriggling free as it grows. Larvae have three pairs of thoracic legs, four pairs of prolegs and a pair of anal prolegs, and their colours vary by family: swallowtails are smooth and mostly green; danaids bear bold stripes and spots; nymphalids are rough-skinned; whites and yellows are covered in fine hairs.">幼蟲的外殼無法跟著身體一起長大，所以成長過程中會藉由蠕動來「蛻皮」。幼蟲有三對胸足、四對腹足及一對尾足，顏色也因科別而千變萬化：鳳蝶科光滑無毛、多為綠色；斑蝶類有亮麗對比的條紋、斑點；蛺蝶科體表粗糙；粉蝶科長有細細的絨毛。</p></div>
-        <figure class="st4-fig" data-tx="fade"><div class="st4-pic"><img src="assets/kc-larva.png" alt="" loading="lazy"></div><figcaption lang="en">STAGE 2 / 4</figcaption></figure>
-      </article>
-      <article class="st4-it">
-        <div class="st4-txt"><p class="st4-no"><span lang="en">STAGE 03</span><span lang="en">PUPA</span></p><h4 class="st4-h" data-tx="fade" data-en="Pupa">蛹</h4><p class="st4-p" data-tx="fade" data-en="Before its final moult, the larva spins silk to anchor itself — the most fragile and dangerous time of its life. Pupae hanging upside down by the tail alone are &quot;suspended pupae&quot;, as in nymphalids and danaids; those also held by a silk girdle are &quot;girdled pupae&quot;, as in swallowtails and whites.">最後一次蛻皮前，幼蟲會吐絲把自己固定下來，這是最脆弱也最危險的時期。只有尾端固定、整個倒吊的是「吊蛹」，如蛺蝶、斑蝶；身上另有一條絲帶環繞支撐的是「帶蛹」，如鳳蝶、粉蝶。</p></div>
-        <figure class="st4-fig" data-tx="fade"><div class="st4-pic"><img src="assets/kc-pupa.png" alt="" loading="lazy"></div><figcaption lang="en">STAGE 3 / 4</figcaption></figure>
-      </article>
-      <article class="st4-it">
-        <div class="st4-txt"><p class="st4-no"><span lang="en">STAGE 04</span><span lang="en">ADULT</span></p><h4 class="st4-h" data-tx="fade" data-en="Adult">成蟲</h4><p class="st4-p" data-tx="fade" data-en="A newly emerged butterfly's wings are wet and crumpled; it pumps body fluid into the veins to spread them, a process called wing expansion. The undersides are usually camouflaged, while the upper sides are bright for courtship; as it sips nectar, it also pollinates plants.">剛羽化的蝴蝶翅膀又濕又皺，要靠身體蠕動把體液送進翅脈，才能把翅膀推開，稱為「展翅」。翅膀腹面多是保護色，背面則色彩亮麗，主要用來求偶；吸食花蜜的同時，也替植物傳播花粉。</p></div>
-        <figure class="st4-fig" data-tx="fade"><div class="st4-pic"><img src="assets/kc-adult.png" alt="" loading="lazy"></div><figcaption lang="en">STAGE 4 / 4</figcaption></figure>
-      </article>
-    </div>
-    <!-- 接到下一段「六種蝴蝶」的小標：放在四階段底部的留白裡 -->
-    <div class="st4-next" data-tx="fade"><h3 data-en="Butterflies Have Many Faces??">蝴蝶也有十八變??</h3><p data-en="Try touching the butterfly.">觸碰蝴蝶試試。</p></div>
   </div>
+
   <!-- 六種蝴蝶的一生：每一列是一種蝴蝶，四欄依序是卵、幼蟲、蛹、成蟲 -->
   <div class="kg" id="k-grow" data-bg="#F6F4EF">
     <div class="wrap">
@@ -397,12 +407,12 @@
 <!-- 轉場：從畫面下方中間飛出的蝴蝶群 -->
 <div class="swarm" id="swarm" aria-hidden="true"></div>
 
-<script src="js/main.js?v=20261213a"></script>
+<script src="js/main.js?v=20261218a"></script>
 <script src="js/fx.js?v=20261212a"></script>
 <script src="js/know-intro.js?v=20261213a"></script>
+<script src="js/cycle.js?v=20261218a"></script>
 <script src="js/dots.js?v=20261123b"></script>
-<script src="js/hero-depth.js?v=20261202c"></script>
+<script src="js/hero-depth.js?v=20261218a"></script>
 <script src="js/pupa.js?v=20261202a"></script>
-<script src="js/leaves.js?v=20261118b"></script>
 </body>
 </html>
