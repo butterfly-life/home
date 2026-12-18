@@ -2887,3 +2887,21 @@ html.hero-flow #hero.hero{overflow:hidden}
 .lc:not(.lc-stack) .lc-bg,.lc:not(.lc-stack) .lc-sw,.lc:not(.lc-stack) .lc-blocks{bottom:auto;height:var(--lch,100%)}
 .lc:not(.lc-stack) .lc-canvas{background:url(../assets/cycle/bg.jpg) 0 100%/100% 6000% no-repeat}
 .lc.lc-stack .lc-canvas{background:none}
+/* 2026-12-18 生活史：圖形與文字框比例調整、文字框和方形垂直置中（js）、最後一段小標放在原圖裡（不再往下加長）
+   - 方形 13.5%（中心點維持設計稿位置）；圖片在方形裡放大，卵、蛹因為細長，比例另外設定
+   - 文字框寬約 30%（300～480px），和方形之間 2.5% 間距
+   - 成蟲那一區往上一點（79.3% → 77%），讓最後一段小標放得進原圖底部 */
+.lc-sq{width:13.5%;padding-bottom:13.5%}
+.lc-sq img{left:10%;top:10%;width:80%;height:80%}
+.lc-s1 .lc-sq img{left:18%;top:14%;width:64%;height:72%}   /* 卵 */
+.lc-s3 .lc-sq img{left:16%;top:12%;width:68%;height:76%}   /* 蛹 */
+.lc-s1 .lc-sq,.lc-s3 .lc-sq{left:31.55%}
+.lc-s2 .lc-sq,.lc-s4 .lc-sq{left:63.35%}
+.lc-s4 .lc-sq{top:77%}
+.lc-st .lc-tx{width:clamp(300px,30%,480px)}
+.lc-s1 .lc-tx,.lc-s3 .lc-tx{left:47.55%}
+.lc-s2 .lc-tx,.lc-s4 .lc-tx{right:39.15%}
+.lc:not(.lc-stack) .lc-canvas{background:none}
+.lc::after{height:3vh}
+.lc.lc-stack .lc-sq{width:min(44vw,240px);height:min(44vw,240px);padding-bottom:0}
+.lc.lc-stack .lc-tx{width:auto}
