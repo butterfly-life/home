@@ -15,7 +15,7 @@
   const clamp01 = v => Math.max(0, Math.min(1, v));
   const RATIO = 4224 / 4095;                                // 背景原圖的高寬比
   // 各區的進場門檻（桌機的捲動進度）：完全變態、卵、幼蟲、蛹、成蟲、下一段小標
-  const TH = [0, .06, .28, .5, .72, .9];
+  const TH = [0, .08, .32, .55, .78, .93];                   // 2026-12-18：拉開間隔，每一區出現後停留一段，才輪到下一區
   let stack = null, T = 0;
 
   const isStack = () => innerWidth < 760 || innerWidth / innerHeight < 1.1;
@@ -25,7 +25,7 @@
     if (stack) { lc.style.height = ''; canvas.style.transform = ''; return; }
     const vh = innerHeight, H = lc.clientWidth * RATIO;
     T = Math.max(0, H - vh);                                // 背景要往上移的總距離
-    lc.style.height = (vh + Math.max(T * 1.6, vh * 2.6)) + 'px';   // 捲動距離：讓四個階段一個一個出現
+    lc.style.height = (vh + Math.max(T * 2.6, vh * 4.2)) + 'px';   // 捲動距離：讓四個階段一個一個出現，中間留足夠的停頓
   };
   addEventListener('resize', layout);
   layout();
@@ -36,14 +36,16 @@
   const frame = () => {
     requestAnimationFrame(frame);
     const r = lc.getBoundingClientRect(), vh = innerHeight;
-    if (r.bottom < -50 || r.top > vh + 50) return;
+    // 整段都還在畫面下方（還沒捲到、或往上捲回去了）→ 全部瞬間重置（不播退場），下次捲到時再進場
+    if (r.top > vh) { if (!lc.classList.contains('lc-reset')) { lc.classList.add('lc-reset'); items.forEach(el => el.classList.remove('in')); } return; }
+    lc.classList.remove('lc-reset');
+    if (r.bottom < -50) return;
     const p = reduce ? 1 : clamp01(-r.top / Math.max(1, r.height - vh));
     if (stack) {
       lc.style.setProperty('--lcy', (p * 100).toFixed(2) + '%');   // 背景從圖的上方往下移
       items.forEach(el => {
         const b = el.getBoundingClientRect();
-        if (b.top < vh * .82) el.classList.add('in');
-        else if (b.top > vh) el.classList.remove('in');
+        if (b.top < vh * .82) el.classList.add('in');           // 只有進場；出現後就固定在原位，隨頁面捲走（不播退場）
       });
       return;
     }
@@ -54,7 +56,7 @@
       const top = a.offsetTop + y, h = a.offsetHeight;       // 主體在畫面上的位置（黏住的區塊從畫面頂端開始）
       const inside = top + h * .6 <= vh && top + h * .4 >= 0;
       const on = reduce || (p >= TH[Math.min(i, TH.length - 1)] && inside);
-      el.classList.toggle('in', on);
+      if (on) el.classList.add('in');                         // 只有進場；出現後就固定在背景上的位置，跟著背景／頁面捲出畫面（不播退場）
     });
   };
   requestAnimationFrame(frame);

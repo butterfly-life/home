@@ -2820,3 +2820,43 @@ html.hero-flow #hero.hero{overflow:hidden}
 .lc.lc-stack .lc-p{font-size:14px}
 .lc.lc-stack .lc-next{width:auto;align-self:center}
 @media (prefers-reduced-motion:reduce){.lc-sw{animation:none}.lc-sq,.lc-tx,.lc-next{opacity:1;transform:none;transition:none}}
+
+/* ════════════════════════════════════════════════════════════════════
+   2026-12-18 生活史修正
+   ════════════════════════════════════════════════════════════════════ */
+/* 方形大小統一：圖片改成絕對定位放在框內，不會把方形撐高；卵、蛹的圖再縮小一點，和幼蟲、成蟲看起來差不多大 */
+.lc-sq{display:block;padding:0;overflow:hidden;height:auto}
+.lc-sq img{position:absolute;left:12%;top:12%;width:76%;height:76%;max-width:none;max-height:none;object-fit:contain}
+.lc-s1 .lc-sq img{left:24%;top:24%;width:52%;height:52%}   /* 卵 */
+.lc-s3 .lc-sq img{left:21%;top:21%;width:58%;height:58%}   /* 蛹 */
+/* 文字：和方形頂端對齊、保持間距 —— 方形在左，文字放在方形右邊；方形在右，文字放在方形左邊；
+   文字後面一塊純色底（和手機、平板一樣），在背景上也好讀 */
+.lc-tx{width:22%;padding:clamp(14px,1.3vw,22px) clamp(16px,1.5vw,26px);border-radius:16px;background:#F7FBFA;box-shadow:0 8px 22px rgba(24,70,60,.14)}
+.lc-s1 .lc-tx{left:48.3%;top:21.5%}
+.lc-s2 .lc-tx{left:auto;right:39.9%;top:40.1%;text-align:left}
+.lc-s3 .lc-tx{left:48.3%;top:58.2%}
+.lc-s4 .lc-tx{left:auto;right:39.9%;top:79.3%}
+.lc-intro .lc-tx{left:35%;top:5.5%;width:23%}
+/* 最後一段「蝴蝶也有十八變?? 觸碰蝴蝶試試。」：純白、放大、水平置中（只有這一段） */
+.lc-next{left:0;right:0;top:89.5%;width:auto;text-align:center}
+.lc-next h3{color:#fff;font-size:clamp(26px,2.5vw,42px);text-shadow:0 2px 10px rgba(16,60,52,.35)}
+.lc-next p{color:#fff;font-size:clamp(15px,1.15vw,19px);margin-top:10px;text-shadow:0 1px 6px rgba(16,60,52,.35)}
+/* 知蝶百識 → 生活史：不再經過白色，直接由水藍漸變到背景圖（藍色疊在圖的頂端、往下變透明） */
+.kn-fade{display:none}
+.lc{background:var(--lcblue,#90D1EA)}
+.lc::before{height:22vh;background:linear-gradient(#90D1EA,rgba(144,209,234,0))}
+@supports (color:color(display-p3 0 0 0)){
+  .lc{--lcblue:color(display-p3 .5647 .8196 .9176)}
+  .lc::before{background:linear-gradient(color(display-p3 .5647 .8196 .9176),color(display-p3 .5647 .8196 .9176 / 0))}
+}
+.lc::after{height:9vh}
+/* 手機、直向平板：位置改回一般排版 */
+.lc.lc-stack .lc-tx{right:auto;width:auto;background:#F7FBFA}
+.lc.lc-stack .lc-sq{width:min(44vw,240px)}
+.lc.lc-stack .lc-next{left:auto;right:auto}
+/* 2026-12-18 生活史進退場：只有進場有位移（由下往上浮現）；出現後固定在背景上的位置，跟著頁面捲出畫面，沒有退場動畫
+   整段離開到畫面下方時（.lc-reset）瞬間重置、不播動畫，下次捲到時再進場 */
+.lc-left .lc-sq,.lc-right .lc-sq,.lc-tx,.lc-next{transform:translateY(48px)}
+.lc-st.in .lc-sq,.lc-st.in .lc-tx,.lc-next.in{transform:none}
+.lc-st.in .lc-sq{transition-delay:0s}
+.lc.lc-reset .lc-sq,.lc.lc-reset .lc-tx,.lc.lc-reset .lc-next{transition:none!important}
