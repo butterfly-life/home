@@ -17,17 +17,41 @@
   // 各區的進場門檻（桌機的捲動進度）：完全變態、卵、幼蟲、蛹、成蟲、下一段小標
   const TH = [0, .08, .32, .55, .78, .93];                   // 2026-12-18：拉開間隔，每一區出現後停留一段，才輪到下一區
   let stack = null, T = 0;
+  // 各區的文字框（含完全變態）與最後一段小標：依實際高度排開，彼此至少保持 GAP 的間距，不會重疊
+  // 先放回設計稿的位置；如果某個文字框跟前一個左右有重疊、上下又太近，就往下移；最後一段小標放在成蟲那一區的下面
+  const boxes = [...lc.querySelectorAll('.lc-st .lc-tx, .lc-next')];
+  const spread = H => {
+    const GAP = H * .025;
+    boxes.forEach(b => { b.style.top = ''; });
+    let prev = null;
+    lc.querySelectorAll('.lc-st').forEach(st => {
+      const tx = st.querySelector('.lc-tx'), sq = st.querySelector('.lc-sq');
+      if (!tx) return;
+      if (prev) {
+        const overlapX = tx.offsetLeft < prev.r && tx.offsetLeft + tx.offsetWidth > prev.l;
+        if (overlapX && tx.offsetTop < prev.b + GAP) tx.style.top = (prev.b + GAP) + 'px';
+      }
+      const bottom = Math.max(tx.offsetTop + tx.offsetHeight, sq ? sq.offsetTop + sq.offsetHeight : 0);
+      prev = { l: Math.min(tx.offsetLeft, sq ? sq.offsetLeft : 1e9), r: Math.max(tx.offsetLeft + tx.offsetWidth, sq ? sq.offsetLeft + sq.offsetWidth : 0), b: bottom };
+    });
+    const next = lc.querySelector('.lc-next');
+    if (next && prev) next.style.top = (prev.b + GAP * 1.4) + 'px';
+  };
 
   const isStack = () => innerWidth < 760 || innerWidth / innerHeight < 1.1;
   const layout = () => {
     stack = isStack();
     lc.classList.toggle('lc-stack', stack);
-    if (stack) { lc.style.height = ''; canvas.style.transform = ''; return; }
+    if (stack) { lc.style.height = ''; canvas.style.height = ''; canvas.style.transform = ''; boxes.forEach(b => { b.style.top = ''; }); return; }
     const vh = innerHeight, H = lc.clientWidth * RATIO;
+    canvas.style.height = H + 'px';                         // 背景高度由這裡設定（不用 CSS aspect-ratio：舊版 iPad Safari 不支援）
     T = Math.max(0, H - vh);                                // 背景要往上移的總距離
+    spread(H);
     lc.style.height = (vh + Math.max(T * 2.6, vh * 4.2)) + 'px';   // 捲動距離：讓四個階段一個一個出現，中間留足夠的停頓
   };
   addEventListener('resize', layout);
+  addEventListener('load', layout);
+  if (document.fonts) document.fonts.ready.then(layout);
   layout();
 
   // 某一區的「主體」（方形；沒有方形就用文字）在背景上的位置

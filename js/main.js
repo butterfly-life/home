@@ -1436,7 +1436,7 @@
       }));
       draw(performance.now());
     };
-    new ResizeObserver(resize).observe(foot);
+    if ('ResizeObserver' in window) new ResizeObserver(resize).observe(foot); else addEventListener('resize', resize);   // 舊版 iPad Safari 沒有 ResizeObserver：改聽視窗大小變化，避免整支程式中斷
     new IntersectionObserver(([en]) => {
       inView = en.isIntersecting;
       cancelAnimationFrame(raf);

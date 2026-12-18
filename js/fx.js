@@ -429,7 +429,7 @@
     kgHead._d = kgHead._d == null || reduce ? p : kgHead._d + (p - kgHead._d) * .08;
     const d = (kgHead._d - .5) * 2;                              // -1 → 1
     // 捲動速度 → 文字傾斜（越快越斜，停下來慢慢回正）
-    const v = scrollY - (kgHead._y ?? scrollY); kgHead._y = scrollY;
+    const v = scrollY - (kgHead._y == null ? scrollY : kgHead._y); kgHead._y = scrollY;   // 不用 ??（舊版 iPad Safari 不支援，整個檔案會無法執行）
     kgHead._sk = (kgHead._sk || 0) + (Math.max(-28, Math.min(28, v * .45)) - (kgHead._sk || 0)) * .15;
     const sk = reduce ? 0 : kgHead._sk;
     kgL1.style.transform = `translateX(${(-d * 22).toFixed(2)}vw) skewX(${(-sk).toFixed(2)}deg)`;

@@ -2860,3 +2860,14 @@ html.hero-flow #hero.hero{overflow:hidden}
 .lc-st.in .lc-sq,.lc-st.in .lc-tx,.lc-next.in{transform:none}
 .lc-st.in .lc-sq{transition-delay:0s}
 .lc.lc-reset .lc-sq,.lc.lc-reset .lc-tx,.lc.lc-reset .lc-next{transition:none!important}
+/* 2026-12-18 生活史：不重疊、保持間距；舊版 iPad 相容
+   - 方形改用「padding-bottom 撐出正方形」（舊版 Safari 不支援 aspect-ratio），四個大小一致
+   - 文字框寬 25%（較寬 → 較矮，不容易碰到下一區）；實際位置由 js 依高度排開，彼此至少留 2.5% 的間距
+   - 最後一段小標由 js 放在成蟲那一區下方；底部漸層縮短，不會蓋到它 */
+.lc-sq{height:0;padding-bottom:15%}
+.lc-tx{width:25%}
+.lc-s1 .lc-tx,.lc-s3 .lc-tx{left:48.3%}
+.lc-s2 .lc-tx,.lc-s4 .lc-tx{right:39.9%}
+.lc::after{height:6vh}
+.lc.lc-stack .lc-sq{height:min(44vw,240px);padding-bottom:0}
+.lc.lc-stack .lc-tx{width:auto}
