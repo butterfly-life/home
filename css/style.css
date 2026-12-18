@@ -2871,3 +2871,8 @@ html.hero-flow #hero.hero{overflow:hidden}
 .lc::after{height:6vh}
 .lc.lc-stack .lc-sq{height:min(44vw,240px);padding-bottom:0}
 .lc.lc-stack .lc-tx{width:auto}
+/* 2026-12-18 生活史文字框加寬：約背景寬的 40%（至少 300px、最多 600px）；方形在左 → 文字往右延伸，方形在右 → 文字往左延伸
+   變寬後文字框變矮，各區之間的間距更寬鬆（實際位置仍由 js 依高度排開，不會重疊） */
+.lc-st .lc-tx{width:clamp(300px,40%,600px)}
+.lc-intro .lc-tx{width:clamp(300px,30%,520px)}
+.lc.lc-stack .lc-tx{width:auto}
