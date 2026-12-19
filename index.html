@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Noto+Sans+TC:wght@100..900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261219c">
+<link rel="stylesheet" href="css/style.css?v=20261219d">
 </head>
 <body>
 
@@ -50,7 +50,7 @@
       <li><a href="#story" data-en-html="&lt;em&gt;02&lt;/em&gt;Abstract"><em>02</em>摘要</a></li>
       <li><a href="#garden" data-en-html="&lt;em&gt;03&lt;/em&gt;Species"><em>03</em>介紹</a></li>
       <li><a href="#learn" data-en-html="&lt;em&gt;04&lt;/em&gt;Knowledge"><em>04</em>知識</a></li>
-      <li><a href="#pupa" data-en-html="&lt;em&gt;05&lt;/em&gt;Pupa"><em>05</em>懸蛹</a></li>
+      <li><a href="#pupa" data-en-html="&lt;em&gt;05&lt;/em&gt;Pupa"><em>05</em>垂蛹</a></li>
       <li><a href="#map" data-en-html="&lt;em&gt;06&lt;/em&gt;Map"><em>06</em>地圖</a></li>
     </ul>
     <button class="lang" id="lang" type="button" aria-label="切換語言 / Switch language"><span class="lang-zh">中</span><i aria-hidden="true">/</i><span class="lang-en">EN</span></button>
@@ -103,7 +103,7 @@
     <div class="story-body">
       <p class="story-first" data-tx="fade" data-en-html="&lt;span class=&quot;dropcap&quot;&gt;A&lt;/span&gt; butterfly's life begins as a single egg. It first feeds on its host plant as a caterpillar, then quietly rebuilds itself inside the pupa, and finally breaks free with a pair of brief, brilliant wings."><span class="dropcap">蝴蝶</span>的一生從一粒卵開始。牠先以幼蟲的模樣啃食寄主植物，再於蛹中靜靜地重組自己，最後破蛹而出，換得一雙短暫而絢麗的翅膀。</p>
       <p data-tx="fade" data-en="Butterfly Shadows, a Fleeting Life follows six butterflies commonly seen in Taiwan — the Paper Kite, Dwarf Crow, Blue Tiger, Orange Oakleaf, Lime Swallowtail and Common Mormon — gathering their appearance, host plants and the altitudes where they live.">「蝶影浮生」以臺灣常見的六種蝴蝶為主角：大白斑蝶、小紫斑蝶、淡紋青斑蝶、枯葉蝶、花鳳蝶與玉帶鳳蝶，整理牠們的樣貌、寄主植物與棲息的海拔。</p>
-      <p data-tx="fade" data-en="Here you can touch the butterflies, tug the hanging pupae and wander the eco-park map — experiencing their lives first-hand.">在這裡，你可以觸碰蝴蝶、拉動懸蛹、走進生態園區地圖，親手感受牠們的一生。</p>
+      <p data-tx="fade" data-en="Here you can touch the butterflies, tug the suspended pupae and wander the eco-park map — experiencing their lives first-hand.">在這裡，你可以觸碰蝴蝶、拉動垂蛹、走進生態園區地圖，親手感受牠們的一生。</p>
     </div>
   </div>
 </section>
@@ -346,14 +346,14 @@
   </div>
 </section>
 
-<!-- 5. 懸蛹互動：一條有彈性的絲線吊著蛹（js/pupa.js）。拖曳後放開會彈回原位；點蛹顯示對應蝴蝶資料；
-     連續點太多次，蝴蝶會提早羽化、掉在地上死去，並跳出說明。下方圓形縮圖切換六個蛹 -->
+<!-- 5. 垂蛹互動：一條有彈性的絲線吊著蛹（js/pupa.js）。拖曳後放開會彈回原位；點蛹顯示對應蝴蝶資料；
+     連續點太多次，蝴蝶會提早羽化、掉在地上死去，並跳出說明。下方圓形縮圖切換六個蛹；鳳蝶科兩種是「帶蛹」：固定在樹枝上、點頭部會搖擺，點太多次絲帶會斷（2026-12-19）
+     標題與提示文字由 js/pupa.js 依蛹的類型（垂蛹／帶蛹）與語言切換 -->
 <section class="pupa-sec" id="pupa" data-sec data-bg="#F6F4EF">
   <p class="pupa-bg" id="pupaBg" aria-hidden="true">大白斑蝶</p>
   <div class="pupa-head">
-    <p class="pupa-k">05 — HANGING PUPA</p>
-    <h2 class="pupa-t" data-en="Hanging Pupa">懸蛹</h2>
-    <p class="pupa-hint" data-en="Drag the pupa and let go — it springs back. Click it to meet its butterfly.">拖曳蛹再放開，它會彈回原位；點一下，認識牠會變成哪種蝴蝶。</p>
+    <h2 class="pupa-t" id="pupaT">垂蛹</h2>
+    <p class="pupa-hint" id="pupaHint">拖曳蛹再放開，它會彈回原位；點一下，認識牠會變成哪種蝴蝶。</p>
   </div>
   <canvas class="pupa-cv" id="pupaCv" role="img" aria-label="用絲線懸吊的蛹" data-en-label="A pupa hanging on a silk thread"></canvas>
   <aside class="pupa-info" id="pupaInfo" aria-live="polite"></aside>
@@ -366,12 +366,21 @@
       <button type="button" class="pupa-note-x" id="pupaNoteX" data-en="I understand">我知道了</button>
     </div>
   </div>
-  <!-- 六個蛹都被敲開後的結尾畫面（文字為暫定，可替換） -->
+  <!-- 帶蛹（花鳳蝶、玉帶鳳蝶）：絲帶被扯斷、化蛹失敗後的說明 -->
+  <div class="pupa-note" id="pupaNote2" role="dialog" aria-modal="false" aria-labelledby="pupaNote2T" hidden>
+    <div class="pupa-note-in">
+      <p class="pupa-note-k">SILK GIRDLE</p>
+      <h3 id="pupaNote2T" data-en="Why the silk girdle must never break">為什麼帶蛹的絲帶不能斷？</h3>
+      <p data-en="A girdled pupa hooks its tail onto the twig with a silk pad, while a thin silk girdle around its waist holds its body head-up. Once the girdle snaps, the pupa loses its support and flips over. A fallen or dangling pupa is easily injured, and when it is time to emerge it has nothing to cling to while spreading its wings — so the transformation fails.">帶蛹以尾端的絲座勾住枝條，再靠腰間一條細細的絲帶撐住身體，維持頭部朝上的姿勢。絲帶一旦被扯斷，蛹就失去支撐、往外翻落；翻落的蛹容易受傷，羽化時也沒有地方可以攀附、撐開翅膀，化蛹因此失敗。</p>
+      <button type="button" class="pupa-note-x" id="pupaNote2X" data-en="I understand">我知道了</button>
+    </div>
+  </div>
+  <!-- 六個蛹都失敗後的結尾畫面（文字為暫定，可替換） -->
   <div class="pupa-note pupa-end" id="pupaEnd" role="dialog" aria-modal="false" aria-labelledby="pupaEndT" hidden>
     <div class="pupa-note-in">
       <p class="pupa-note-k">6 / 6</p>
       <h3 id="pupaEndT" data-en="None of the six butterflies ever took flight">六隻蝴蝶，都沒能飛上天空</h3>
-      <p data-en="Every curious click made a butterfly leave its pupa too early. A real emergence needs time — and the squeeze of the pupal case. The next time you find a hanging pupa, just watch it quietly.">每一次好奇的點擊，都讓一隻蝴蝶提早離開了蛹。真正的羽化需要時間，也需要蛹殼的擠壓。下次遇見懸掛的蛹，請靜靜地看著牠就好。</p>
+      <p data-en="Every curious click interrupted a butterfly's transformation. A real emergence needs time, the squeeze of the pupal case — and that thin silk girdle. The next time you find a pupa, just watch it quietly.">每一次好奇的點擊，都打斷了一隻蝴蝶的蛻變。真正的羽化需要時間、需要蛹殼的擠壓，也需要那一條細細的絲帶。下次遇見蛹，請靜靜地看著牠就好。</p>
       <button type="button" class="pupa-note-x" id="pupaEndX" data-en="Start again">讓牠們重新來過</button>
     </div>
   </div>
@@ -397,7 +406,7 @@
     <div class="foot-title"><a class="top-btn" href="#hero" data-en-html="Back to top &lt;span aria-hidden=&quot;true&quot;&gt;↑&lt;/span&gt;">回到首頁 <span aria-hidden="true">↑</span></a></div>
     <div class="foot-grid" data-tx="stagger">
       <div class="fcol"><h5>Project</h5><p class="foot-name"><img src="assets/logo-main.png" alt="蝶影浮生"></p><p data-en="Department of Visual Communication Design">視覺傳達設計系</p><p data-en="Advisor: Chiu Yung-Piao">指導老師　邱勇標</p></div>
-      <div class="fcol dotted"><h5>Explore</h5><a href="#hero" data-en="Home">首頁</a><a href="#story" data-en="Abstract">摘要</a><a href="#garden" data-en="Species">介紹</a><a href="#learn" data-en="Knowledge">知識</a><a href="#pupa" data-en="Pupa">懸蛹</a><a href="#map" data-en="Map">地圖</a></div>
+      <div class="fcol dotted"><h5>Explore</h5><a href="#hero" data-en="Home">首頁</a><a href="#story" data-en="Abstract">摘要</a><a href="#garden" data-en="Species">介紹</a><a href="#learn" data-en="Knowledge">知識</a><a href="#pupa" data-en="Pupa">垂蛹</a><a href="#map" data-en="Map">地圖</a></div>
       <div class="fcol bracket"><h5>Connect</h5><a href="mailto:Butterflyflyfly67@gmail.com">Butterflyflyfly67@gmail.com</a><a href="#" data-en="[Coming soon] Instagram">【待補】Instagram</a></div>
     </div>
     <div class="copy"><p data-en="Copyright © 2026 Butterfly Shadows. All Rights Reserved.">Copyright © 2026 蝶影浮生. All Rights Reserved.</p><p data-en="This website is an academic project; all images and content belong to their original creators.">本網站為學術製作成果，圖片與內容版權歸原作者所有。</p></div>
@@ -413,6 +422,6 @@
 <script src="js/cycle.js?v=20261218f"></script>
 <script src="js/dots.js?v=20261123b"></script>
 <script src="js/hero-depth.js?v=20261218a"></script>
-<script src="js/pupa.js?v=20261202a"></script>
+<script src="js/pupa.js?v=20261219c"></script>
 </body>
 </html>

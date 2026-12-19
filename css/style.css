@@ -2952,3 +2952,5 @@ html.hero-flow #hero.hero{overflow:hidden}
 .kgs-dot:hover{border-color:#fff;background:rgba(255,255,255,.7)}
 /* 2026-12-19：生活史最後一段小標落在交叉淡化處（下面是森林明亮的天空）→ 加深白字的陰影，保持清楚 */
 .lc-next h3,.lc-next p{text-shadow:0 2px 14px rgba(16,60,52,.65),0 0 3px rgba(16,60,52,.55)}
+/* 2026-12-19 帶蛹（js/pupa.js）：只能點頭部，游標移到頭部時顯示手指 */
+.pupa-sec.tap .pupa-cv{cursor:pointer}
