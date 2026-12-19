@@ -454,12 +454,11 @@
     const att = (el, a) => el && el.hasAttribute(a) ? ` ${a}="${el.getAttribute(a).replace(/"/g, '&quot;')}"` : '';
     const STAGE = [['卵', 'Egg'], ['幼蟲', 'Larva'], ['蛹', 'Pupa']];
     const screens = rows.map((row, i) => {
-      const imgs = [...row.querySelectorAll('.kg-cell img')], b = row.querySelector('.kg-name b'), la = row.querySelector('.kg-name i');
+      const imgs = [...row.querySelectorAll('.kg-cell img')], b = row.querySelector('.kg-name b');   // 2026-12-19：輪播不顯示學名
       const chars = [...b.textContent];   // 蝴蝶名稱逐字從煙霧裡浮現
       return `<section class="kgs-sc">` +
         `<h3 class="kgs-t"><span class="sr-only">${b.textContent}</span>${chars.map((ch, k) => `<span class="sc" aria-hidden="true" style="--i:${k}">${ch}</span>`).join('')}` +
         `${chars.map((ch, k) => `<i class="sw" aria-hidden="true" style="--i:${k};--x:${((k + .5) / chars.length * 100).toFixed(1)}%;--dx:${((Math.random() - .5) * 2).toFixed(2)}em"></i>`).join('')}</h3>` +
-        `<p class="kgs-la">${la ? la.textContent : ''}</p>` +
         `<div class="kgs-stage"><div class="kgs-adult">${imgs[3] ? imgs[3].outerHTML : ''}</div>` +
         imgs.slice(0, 3).map((im, k) => `<figure class="kgs-sat kgs-s${k}">${im.outerHTML}<figcaption data-en="${STAGE[k][1]}">${STAGE[k][0]}</figcaption></figure>`).join('') +
         `</div></section>`;

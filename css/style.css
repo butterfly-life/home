@@ -2905,3 +2905,36 @@ html.hero-flow #hero.hero{overflow:hidden}
 .lc::after{height:3vh}
 .lc.lc-stack .lc-sq{width:min(44vw,240px);height:min(44vw,240px);padding-bottom:0}
 .lc.lc-stack .lc-tx{width:auto}
+
+/* ════════════════════════════════════════════════════════════════════
+   2026-12-19 六種蝴蝶輪播（#k-grow .kgs）：背景換成手繪森林（assets/grow/forest.jpg，原檔 4095×4224，保留 Display P3）
+   - 學名拿掉（js/fx.js 不再輸出 .kgs-la）
+   - 和上一段（生活史）的銜接不出現其他顏色：
+     生活史結尾的淡綠漸層（.lc::after）拿掉；這一段的底色＝生活史背景圖「最底下一列」往下拉長（assets/grow/seam.jpg），
+     所以兩段接起來是同一張圖的延續；森林圖疊在上面、頂端由透明慢慢浮現 → 往下捲時從溪流自然過渡到森林
+   - 森林底色上的文字、進度條、提示改成較亮的配色，在圖上也看得清楚
+   ════════════════════════════════════════════════════════════════════ */
+.lc::after{display:none}
+.learn>#k-grow,#k-grow{--kgfade:30vh;background:url(../assets/grow/seam.jpg) 0 0/100% 100% no-repeat}
+#k-grow::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+  background:url(../assets/grow/forest.jpg) 50% 28%/cover no-repeat;
+  -webkit-mask:linear-gradient(rgba(0,0,0,0) 0,rgba(0,0,0,.55) calc(var(--kgfade) * .5),#000 var(--kgfade));
+  mask:linear-gradient(rgba(0,0,0,0) 0,rgba(0,0,0,.55) calc(var(--kgfade) * .5),#000 var(--kgfade))}
+#k-grow>.wrap{position:relative;z-index:1}
+.kgs-pin{background:transparent}
+/* 手機、直向平板：生活史的背景是「高 130vh、水平 55%」的位置 → 接縫圖用同樣的寬度與位置，左右對得上 */
+.lc.lc-stack + #k-grow{background-size:calc(130vh * 4095 / 4224) 100%;background-position:55% 0}
+/* 文字與控制項 */
+.kgs-t{text-shadow:0 2px 22px rgba(255,253,236,.85),0 0 4px rgba(255,253,236,.6)}
+.kgs-hint{left:50%;right:auto;transform:translateX(-50%);white-space:nowrap;padding:7px 18px;border-radius:999px;
+  background:rgba(250,251,244,.86);color:#2D4A43;box-shadow:0 4px 14px rgba(20,40,40,.18)}
+.kgs-sat figcaption{padding:5px 12px;border-radius:999px;background:rgba(250,251,244,.88);color:#A8712A}
+.kgs-bar{background:rgba(255,255,255,.45)}
+.kgs-fill{background:#fff}
+.kgs-dot{background:rgba(20,44,38,.45);border-color:#fff}
+.kgs-dot.past,.kgs-dot.on{background:#fff;border-color:#fff}
+.kgs-dot.on{box-shadow:0 0 0 3px rgba(15,118,82,.75)}
+.kgs-dot span,.kgs-dot.on span,.kgs-dot:hover span{color:#fff;text-shadow:0 1px 4px rgba(10,20,20,.7)}
+.kgs-dot.on span{font-weight:700}
+.kgs-dot:hover{border-color:#fff;background:rgba(255,255,255,.7)}
+@media (max-width:860px){.learn>#k-grow,#k-grow{--kgfade:22vh}}
