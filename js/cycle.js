@@ -1,10 +1,10 @@
-/* 生活史：卵、幼蟲、蛹、成蟲（2026-12-18）
+/* 生活史：卵、幼蟲、蛹、成蟲（2026-12-18；2026-12-22 拿掉視差）
    桌機（橫向畫面）：
-   - .lc-stick 黏在畫面上；整張背景（.lc-canvas，寬＝畫面寬、高依原圖比例）隨捲動從頂部往下移到底部
-   - 四個方形與文字放在背景的對應位置（設計稿的座標），跟著背景一起移動
-   - 進場：捲到某個階段（進度超過門檻，而且那一區大部分已經在畫面裡）才加上 .in 播放進場；捲回去就收回，下次再播
+   - 整張背景（.lc-canvas，寬＝畫面寬、高依原圖比例）跟著頁面正常捲動，不黏住、不另外移動
+   - 四個方形與文字放在背景的對應位置（設計稿的座標）
+   - 進場：每一區捲進畫面才加上 .in 播放進場；整段離開到畫面下方時重置，下次再播
    手機、直向平板（.lc-stack）：
-   - 四區改成上下排；背景黏在畫面後面，隨捲動從圖的上方移到下方（--lcy）
+   - 四區改成上下排；背景鋪滿整段、跟著頁面正常捲動
    - 每一區捲進畫面才進場 */
 (() => {
   const lc = document.getElementById('k-cycle');
@@ -12,11 +12,8 @@
   const canvas = lc.querySelector('.lc-canvas');
   const items = [...lc.querySelectorAll('.lc-st, .lc-next')];
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const clamp01 = v => Math.max(0, Math.min(1, v));
   const RATIO = 4224 / 4095;                                // 背景原圖的高寬比
-  // 各區的進場門檻（桌機的捲動進度）：完全變態、卵、幼蟲、蛹、成蟲、下一段小標
-  const TH = [0, .08, .32, .55, .78, .93];                   // 2026-12-18：拉開間隔，每一區出現後停留一段，才輪到下一區
-  let stack = null, T = 0;
+  let stack = null;
   // 各區的文字框：和對應的方形「垂直置中」對齊；如果跟前一區左右重疊、上下又太近，才往下移（至少留 GAP）
   // 最後一段小標：放在成蟲那一區下方，並且一定留在背景圖裡（不再把畫面往下加長）
   const boxes = [...lc.querySelectorAll('.lc-st .lc-tx, .lc-next')];
@@ -45,22 +42,18 @@
     stack = isStack();
     lc.classList.toggle('lc-stack', stack);
     if (stack) { lc.style.height = ''; canvas.style.height = ''; canvas.style.transform = ''; lc.style.removeProperty('--lch'); boxes.forEach(b => { b.style.top = ''; }); return; }
-    const vh = innerHeight, H = lc.clientWidth * RATIO;
+    const H = lc.clientWidth * RATIO;
     lc.style.setProperty('--lch', H + 'px');                // 背景圖的高度（不用 CSS aspect-ratio：舊版 iPad Safari 不支援）
     canvas.style.height = H + 'px';
+    canvas.style.transform = '';
     spread(H);
-    const CH = H;                                           // 2026-12-18：不再把畫面往下加長，最後一段小標也放在原圖裡
-    canvas.style.height = CH + 'px';
-    T = Math.max(0, CH - vh);                               // 背景要往上移的總距離（到最底：最後一段小標完整出現）
-    lc.style.height = (vh + Math.max(T * 2.6, vh * 4.2)) + 'px';   // 捲動距離：讓四個階段一個一個出現，中間留足夠的停頓
+    // 2026-12-22：不要視差 → 不再黏住、背景不再另外移動；整段高度＝背景圖的高度，跟著頁面正常捲動
+    lc.style.height = H + 'px';
   };
   addEventListener('resize', layout);
   addEventListener('load', layout);
   if (document.fonts) document.fonts.ready.then(layout);
   layout();
-
-  // 某一區的「主體」（方形；沒有方形就用文字）在背景上的位置
-  const anchor = el => el.querySelector('.lc-sq') || el.querySelector('.lc-tx') || el;
 
   const frame = () => {
     requestAnimationFrame(frame);
@@ -69,23 +62,10 @@
     if (r.top > vh) { if (!lc.classList.contains('lc-reset')) { lc.classList.add('lc-reset'); items.forEach(el => el.classList.remove('in')); } return; }
     lc.classList.remove('lc-reset');
     if (r.bottom < -50) return;
-    const p = reduce ? 1 : clamp01(-r.top / Math.max(1, r.height - vh));
-    if (stack) {
-      lc.style.setProperty('--lcy', (p * 100).toFixed(2) + '%');   // 背景從圖的上方往下移
-      items.forEach(el => {
-        const b = el.getBoundingClientRect();
-        if (b.top < vh * .82) el.classList.add('in');           // 只有進場；出現後就固定在原位，隨頁面捲走（不播退場）
-      });
-      return;
-    }
-    const y = -p * T;
-    canvas.style.transform = `translate3d(0,${y.toFixed(1)}px,0)`;
-    items.forEach((el, i) => {
-      const a = anchor(el);
-      const top = a.offsetTop + y, h = a.offsetHeight;       // 主體在畫面上的位置（黏住的區塊從畫面頂端開始）
-      const inside = top + h * .6 <= vh && top + h * .4 >= 0;
-      const on = reduce || (p >= TH[Math.min(i, TH.length - 1)] && inside);
-      if (on) el.classList.add('in');                         // 只有進場；出現後就固定在背景上的位置，跟著背景／頁面捲出畫面（不播退場）
+    // 每一區（方形；沒有方形就用文字）捲進畫面約 82% 高時進場；只有進場，出現後跟著頁面捲走（不播退場）
+    items.forEach(el => {
+      const a = el.querySelector('.lc-sq') || el.querySelector('.lc-tx') || el;
+      if (reduce || a.getBoundingClientRect().top < vh * .82) el.classList.add('in');
     });
   };
   requestAnimationFrame(frame);

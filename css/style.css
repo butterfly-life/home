@@ -2954,3 +2954,38 @@ html.hero-flow #hero.hero{overflow:hidden}
 .lc-next h3,.lc-next p{text-shadow:0 2px 14px rgba(16,60,52,.65),0 0 3px rgba(16,60,52,.55)}
 /* 2026-12-19 帶蛹（js/pupa.js）：只能點頭部，游標移到頭部時顯示手指 */
 .pupa-sec.tap .pupa-cv{cursor:pointer}
+
+/* ════════════════════════════════════════════════════════════════════
+   2026-12-22
+   ════════════════════════════════════════════════════════════════════ */
+/* 生活史：不要視差 → 不黏在畫面上、背景不另外移動，整段跟著頁面正常捲動（js/cycle.js 把高度設成背景圖的高度） */
+.lc:not(.lc-stack) .lc-stick{position:relative;top:auto;height:auto}
+.lc.lc-stack .lc-bg{position:absolute;inset:0;top:0;width:auto;height:auto;margin:0;background-size:cover;background-position:55% 0}
+/* 「蝴蝶也有十八變??」：標題後面墊一個純色的圓弧長條框（依文字寬度，不左右拉滿），區分上方生活史與下方森林的色彩 */
+.lc-next-box{display:inline-block;max-width:calc(100% - 2 * var(--gut));padding:clamp(14px,1.4vw,22px) clamp(34px,3.6vw,64px);
+  border-radius:999px;background:#2F7F73;box-shadow:0 10px 26px rgba(16,60,52,.22)}
+.lc-next .lc-next-box h3,.lc-next .lc-next-box p{color:#fff;text-shadow:none}
+.lc-next .lc-next-box p{margin-top:6px;opacity:.9}
+/* 「臺灣，蝴蝶王國」「天敵與常識」：米色底改成純色水藍（和蝴蝶介紹頁同一個藍）；上緣的凸圓（畫在上一段底部）也改成水藍 */
+:root{--zblue:#90D1EA}
+@supports (color:color(display-p3 0 0 0)){:root{--zblue:color(display-p3 .5647 .8196 .9176)}}
+.learn>#k-kingdom,.learn>#k-enemy,#k-kingdom,#k-enemy{background:var(--zblue)}
+#k-grow::after{background:var(--zblue)}
+/* 游標螺旋（js/spiral.js）：蓋在內容上面、不擋滑鼠 */
+.spiral-cv{position:fixed;inset:0;width:100%;height:100%;z-index:9000;pointer-events:none}
+/* 蝴蝶介紹頁：文字加上圖卡框（同知蝶百識：白底、3px 藍綠框線、同色位移陰影、圓角）；底色改白，文字改回深色 */
+.g-text{box-sizing:border-box;padding:clamp(20px,2vw,30px) clamp(22px,2.2vw,34px);background:#fff;border:3px solid #3E9C8F;border-radius:26px;box-shadow:6px 8px 0 #3E9C8F}
+.g-text h2{color:#1F5F55}
+.g-text p,.g-text dd,.g-text .latin,.g-text .fam,.g-text .g-desc{color:#24302B}
+.g-text dt{color:#3E9C8F;opacity:1}
+.g-text .pill{color:#1F5F55;background:rgba(62,156,143,.1);border-color:#3E9C8F}
+
+/* ════════════════════════════════════════════════════════════════════
+   2026-12-22 蝴蝶介紹頁背景：換成白底藍色雲朵素材 assets/garden/bg.jpg（2400×1740）
+   - 素材從介紹區可見範圍的頂端開始（.g-sky 在 border-top 之下），頂部雲朵完整不被上一區的雲朵蓋住
+   - cover＋頂端對齊：寬螢幕只裁底部；直式螢幕左右裁切，水平對準頂部雲朵中心（約 42%）
+   - 上方加高的那條（border-top）和雲朵下緣後面的墊底改成白色，和素材底色一致
+   ════════════════════════════════════════════════════════════════════ */
+.garden{--gblue:#fff;border-top-color:#fff;background:#fff}
+.g-sky{background:#fff url(../assets/garden/bg.jpg?v=20261222a) 42% 0/cover no-repeat}
+#story .story-grid::after{background:#fff}
