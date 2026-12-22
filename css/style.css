@@ -3105,3 +3105,22 @@ body.lang-en .pupa-tag i{letter-spacing:.04em}
 @keyframes pupaTagBob{0%,100%{translate:0 0}50%{translate:0 -6px}}
 @media (prefers-reduced-motion:reduce){.pupa-tags.on .pupa-tag i{animation:none}}
 @media (max-width:860px){.pupa-tag i{padding:5px 11px;font-size:12px;letter-spacing:.06em}}
+
+/* 2026-12-22（續）：地圖「前往探索」白底；回到頂部 hover 藍綠；頁尾再暗一點 */
+.zi-cur{background:#fff;color:#1F5F55;border:1px solid rgba(31,95,85,.35)}
+.top-btn:hover,.top-btn:focus-visible{background:#3E9C8F;color:#fff;border-color:#3E9C8F}
+.foot{--dark:#2A2C2E;background:#2A2C2E}
+/* 臺灣蝴蝶王國／天敵與常識：拿掉背景的植物素材；游標改成蝴蝶串時隱藏原本的黑點 */
+#k-kingdom .px-front,#k-enemy .px-front,#k-kingdom>.pxbg,#k-enemy>.pxbg{display:none}
+.cursor{transition:opacity .25s ease}
+body.bf-cursor .cursor{opacity:0}
+/* 地圖定位：鮮綠色、只留一行地名，標籤放到定位點左邊（不壓到右側內文） */
+.tw-ring{border-color:#4CC23A}
+.tw-tag{left:auto;right:22px;bottom:24px;padding:6px 12px;transform:translateX(8px)}
+.tw-tag b{color:#1F5F55}
+.tw-map.in .tw-tag{transform:none}
+/* 天敵與常識清單：拿掉前面的「天敵／常識」小標；標題前的圖示改白色；hover 改藍綠底白字 */
+.kfaq-list .q-tag{display:none}
+.kfaq-list .q-ico,.kfaq-list button:hover .q-ico,.kfaq-list button:focus-visible .q-ico{filter:brightness(0) invert(1);opacity:1}
+.kfaq-list button::before{background:#3E9C8F}
+.kfaq-list button:hover .q-t,.kfaq-list button:focus-visible .q-t{color:#fff}

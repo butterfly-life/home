@@ -1,9 +1,11 @@
-﻿/* 游標蝴蝶串（2026-12-22，參考使用者提供的漢堡網站游標效果）：六隻帶莖的蝴蝶剪影（assets/cursor-spiral/bf1–6.png，白色）
+﻿/* 游標蝴蝶串（2026-12-22 改版）：六隻帶莖的蝴蝶剪影（assets/cursor-spiral/bf1–6.png，白色）
    - 只在「臺灣，蝴蝶王國」（#k-kingdom）與「天敵與常識」（#k-enemy）裡出現，畫面也只畫在這兩段的範圍內
-   - 一條細白線從游標捲成一圈多的螺旋，六隻蝴蝶依序（1→6，順序不變）掛在線上
-   - 螺旋一直維持形狀（不會被拉成自由曲線），中心平順地跟著游標，整個螺旋慢慢旋轉
-   - 進入這兩段時淡入，離開時淡出
-   - 觸控裝置、偏好減少動態時不啟用 */
+   - 第一隻蝴蝶就在游標上（這兩段裡不顯示網站原本的黑點游標）
+   - 蝴蝶之間用「直線」相連（不是曲線）
+   - 移動時：從第一隻開始依序被拉過去（每一段線有最長長度，拉直了才帶動下一隻）；
+     最後一隻會先釘在原地一下子（線被拉長），然後彈回第一隻蝴蝶的位置
+   - 靜止時：全部收回第一隻的位置（不再變成螺旋）
+   - 進入這兩段時淡入，離開時淡出；觸控裝置、偏好減少動態時不啟用 */
 (() => {
   if (matchMedia('(pointer: coarse)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const zones = ['#k-kingdom', '#k-enemy'].map(s => document.querySelector(s)).filter(Boolean);
@@ -12,6 +14,7 @@
   // 六隻蝴蝶：tx＝莖最下端在圖上的水平位置（0～1，量自原圖）
   const TX = [.516, .532, .54, .557, .616, .629];
   const SP = TX.map((tx, i) => { const img = new Image(); img.src = `assets/cursor-spiral/bf${i + 1}.png?v=1`; return { img, tx }; });
+  const n = SP.length, LAST = n - 1;
 
   const cv = document.createElement('canvas');
   cv.className = 'spiral-cv';
@@ -19,86 +22,92 @@
   document.body.appendChild(cv);
   const ctx = cv.getContext('2d');
 
-  /* ---------- 尺寸與靜止時的形狀 ---------- */
-  const DS = 6;                                             // 節點間距（px）
-  let W = 0, H = 0, DPR = 1;
-  let rest = [];                                            // 靜止時每個節點的位置（相對游標）：一圈多的小螺旋
-  let slots = [];                                           // 每隻蝴蝶掛在線上的位置 s（沿線長度）與大小 L
-  let P = null, Q = null;                                   // 節點目前位置、上一幀位置
+  let W = 0, H = 0, DPR = 1, L = 56, GAP = 80;
   const build = () => {
     W = innerWidth; H = innerHeight; DPR = Math.min(2, devicePixelRatio || 1);
     cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
-    const L = Math.max(46, Math.min(70, Math.min(W, H) * .075));   // 蝴蝶大小（含莖）
-    const GAP = L * 1.45;                                   // 相鄰兩隻的間距（中間露出一段細線）
-    const LEAD = L * .55;                                   // 游標到第一隻的那段線
-    slots = SP.map((_, j) => ({ s: LEAD + j * GAP, L: L * (1 - j * .03) }));
-    const total = LEAD + 5 * GAP + L + DS * 2;              // 線的總長（到最後一隻的翅膀為止）
-    // 阿基米德螺旋 r = a + bθ，線頭在中心附近；取一段長度剛好等於 total 的螺旋
-    const a = L * .35, b = L * .5 / Math.PI;
-    rest = [];
-    let s = 0, next = 0, prev = null;
-    for (let th = 0; rest.length * DS < total + DS; th += .01) {
-      const r = a + b * th, p = { x: Math.cos(th) * r, y: Math.sin(th) * r };
-      if (prev) s += Math.hypot(p.x - prev.x, p.y - prev.y); else { p.x = 0; p.y = 0; }   // 第一點就在游標上
-      if (s >= next) { rest.push(p); next += DS; }
-      prev = p;
-    }
-    P = null;
+    L = Math.max(46, Math.min(70, Math.min(W, H) * .075));   // 蝴蝶大小（含莖）
+    GAP = L * 1.35;                                           // 每一段線的最長長度
   };
   build();
   addEventListener('resize', build);
 
   /* ---------- 游標、範圍 ---------- */
-  let mx = -1e4, my = -1e4, inside = false, cx = null, cy = 0;
-  const zoneBox = () => {                                  // 兩段在畫面上的聯集範圍（只在這裡面畫）
+  let mx = -1e4, my = -1e4, inside = false;
+  const zoneBox = () => {                                    // 兩段在畫面上的聯集範圍（只在這裡面畫）
     let t = 1e9, btm = -1e9;
     zones.forEach(z => { const r = z.getBoundingClientRect(); t = Math.min(t, r.top); btm = Math.max(btm, r.bottom); });
     return { top: Math.max(0, t), bottom: Math.min(H, btm) };
   };
-  const check = () => { const zb = zoneBox(); inside = mx >= 0 && mx <= W && my >= zb.top && my <= zb.bottom && zb.bottom > zb.top; };
+  const check = () => {
+    const zb = zoneBox();
+    inside = mx >= 0 && mx <= W && my >= zb.top && my <= zb.bottom && zb.bottom > zb.top;
+    document.body.classList.toggle('bf-cursor', inside);     // 這兩段裡隱藏網站原本的黑點游標
+  };
   addEventListener('pointermove', e => { if (e.pointerType === 'touch') return; mx = e.clientX; my = e.clientY; check(); kick(); }, { passive: true });
   addEventListener('scroll', () => { check(); kick(); }, { passive: true });
-  document.addEventListener('pointerleave', () => { inside = false; });
+  document.addEventListener('pointerleave', () => { inside = false; document.body.classList.remove('bf-cursor'); });
 
   /* ---------- 物理 ---------- */
-  let rot = 0;
-  const target = (i, c, s) => { const p = rest[i]; return [cx + p.x * c - p.y * s, cy + p.x * s + p.y * c]; };
-  const resetChain = () => {
-    const n = rest.length, c = Math.cos(rot), s = Math.sin(rot);
-    P = new Float32Array(n * 2); Q = new Float32Array(n * 2);
-    for (let i = 0; i < n; i++) { const [x, y] = target(i, c, s); P[i * 2] = Q[i * 2] = x; P[i * 2 + 1] = Q[i * 2 + 1] = y; }
+  // B[i]：位置 x,y、速度 vx,vy、角度 a；最後一隻另有狀態：'rest'（收在第一隻上）→ 'pin'（釘在原地）→ 'back'（彈回第一隻）
+  const B = Array.from({ length: n }, () => ({ x: 0, y: 0, vx: 0, vy: 0, a: 0 }));
+  let tail = 'rest', pinT = 0;
+  const HOLD = .38;                                           // 最後一隻釘在原地的時間（秒）
+  const reset = () => { B.forEach(b => { b.x = mx; b.y = my; b.vx = b.vy = 0; b.a = 0; }); tail = 'rest'; };
+  const spring = (b, tx, ty, k, c, dt) => {                   // 彈簧（原長 0）＋阻尼
+    b.vx += ((tx - b.x) * k - b.vx * c) * dt; b.vy += ((ty - b.y) * k - b.vy * c) * dt;
+    b.x += b.vx * dt; b.y += b.vy * dt;
   };
-  // 2026-12-22：不再變成自由曲線 → 一直維持螺旋形狀，跟著游標移動，並且慢慢旋轉
-  const step = dt => {
-    rot += dt * .35;                                          // 約 18 秒轉一圈
-    const n = rest.length, c = Math.cos(rot), s = Math.sin(rot);
-    for (let i = 0; i < n; i++) { const [x, y] = target(i, c, s); P[i * 2] = x; P[i * 2 + 1] = y; }
+  const tether = (b, p, max) => {                             // 線的最長長度：超過就被拉直、拖著走
+    const dx = b.x - p.x, dy = b.y - p.y, d = Math.hypot(dx, dy);
+    if (d <= max) return;
+    const k = max / d, nx = p.x + dx * k, ny = p.y + dy * k;
+    b.x = nx; b.y = ny;
   };
-  // 沿線長度 s 的位置與切線方向
-  const at = s => {
-    const n = rest.length, f = Math.max(0, Math.min(n - 1.001, s / DS)), k = Math.floor(f), u = f - k;
-    const x = P[k * 2] + (P[k * 2 + 2] - P[k * 2]) * u, y = P[k * 2 + 1] + (P[k * 2 + 3] - P[k * 2 + 1]) * u;
-    const a0 = Math.max(0, k - 1), a1 = Math.min(n - 1, k + 2);
-    const tx = P[a1 * 2] - P[a0 * 2], ty = P[a1 * 2 + 1] - P[a0 * 2 + 1];
-    return { x, y, a: Math.atan2(tx, -ty) };                // a：讓蝴蝶的「上方」朝線往後的方向
+  const sub = dt => {
+    const h = B[0];
+    const px = h.x, py = h.y;
+    h.x = mx; h.y = my;                                       // 第一隻就在游標上
+    const moved = Math.hypot(h.x - px, h.y - py);
+    for (let i = 1; i < LAST; i++) {                          // 中間四隻：被前一隻拉著走
+      const b = B[i], p = B[i - 1];
+      spring(b, p.x, p.y, 150, 19, dt);
+      tether(b, p, GAP);
+    }
+    const t = B[LAST], p = B[LAST - 1];
+    if (tail === 'rest') {                                    // 收著：游標一動就釘在原地
+      spring(t, h.x, h.y, 150, 19, dt);
+      if (moved > .6) { tail = 'pin'; pinT = 0; t.vx = t.vy = 0; }
+    } else if (tail === 'pin') {                              // 釘在原地一下子（線被拉長）
+      pinT += dt;
+      if (pinT > HOLD || Math.hypot(t.x - h.x, t.y - h.y) > GAP * 7) tail = 'back';
+    } else {                                                  // 彈回第一隻的位置（彈性大、會衝過頭再回來）
+      spring(t, h.x, h.y, 120, 7.5, dt);
+      tether(t, p, GAP * 1.6);
+      const still = Math.hypot(t.vx, t.vy) < 30 && Math.hypot(t.x - h.x, t.y - h.y) < 6;
+      if (still) tail = 'rest';
+    }
+    // 角度：蝴蝶朝「離開前一隻」的方向（莖朝向前一隻）；線太短時慢慢回到正立
+    for (let i = 0; i < n; i++) {
+      const b = B[i], q = i ? B[i - 1] : null;
+      let want = 0;
+      if (q) { const dx = b.x - q.x, dy = b.y - q.y, d = Math.hypot(dx, dy); if (d > 10) want = Math.atan2(dx, -dy) * Math.min(1, (d - 10) / 30); }
+      let da = want - b.a; da = Math.atan2(Math.sin(da), Math.cos(da));
+      b.a += da * Math.min(1, dt * 9);
+    }
   };
 
   /* ---------- 動畫 ---------- */
-  let vis = 0, last = 0, raf = 0;
+  let vis = 0, last = 0, raf = 0, acc = 0;
+  const DT = 1 / 120;
   const kick = () => { if (!raf && (inside || vis > 0)) { last = 0; raf = requestAnimationFrame(loop); } };
   const loop = now => {
     raf = 0;
     const dt = last ? Math.min(.05, (now - last) / 1000) : .016; last = now;
     const wasHidden = vis === 0;
-    vis = inside ? Math.min(1, vis + dt / .35) : Math.max(0, vis - dt / .45);   // 進入淡入、離開淡出
-    let hx = 0, hy = 0;
-    if (cx === null || (wasHidden && inside)) { cx = mx; cy = my; resetChain(); }
-    else if (inside) {
-      const nx = cx + (mx - cx) * Math.min(1, dt * 12), ny = cy + (my - cy) * Math.min(1, dt * 12);
-      hx = nx - cx; hy = ny - cy; cx = nx; cy = ny;
-    }
-    if (!P) resetChain();
-    step(dt);
+    vis = inside ? Math.min(1, vis + dt / .3) : Math.max(0, vis - dt / .45);   // 進入淡入、離開淡出
+    if (wasHidden && inside) reset();
+    if (inside) { acc += dt; while (acc >= DT) { sub(DT); acc -= DT; } }
 
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     ctx.clearRect(0, 0, W, H);
@@ -107,19 +116,16 @@
       ctx.save();
       ctx.beginPath(); ctx.rect(0, zb.top, W, Math.max(0, zb.bottom - zb.top)); ctx.clip();
       ctx.globalAlpha = vis;
-      // 細白線：從游標到最後一隻蝴蝶
-      const end = Math.min(rest.length - 1, Math.ceil(slots[5].s / DS));
-      ctx.beginPath(); ctx.moveTo(P[0], P[1]);
-      for (let i = 1; i <= end; i++) ctx.lineTo(P[i * 2], P[i * 2 + 1]);
+      // 細白直線：依序連起六隻蝴蝶
+      ctx.beginPath(); ctx.moveTo(B[0].x, B[0].y);
+      for (let i = 1; i < n; i++) ctx.lineTo(B[i].x, B[i].y);
       ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 1.4; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.stroke();
-      // 線頭的小圓點（游標位置）
-      ctx.beginPath(); ctx.arc(P[0], P[1], 3, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill();
-      // 六隻蝴蝶：莖的下端掛在線上，蝴蝶朝線的後方（從最後一隻畫起，前面的疊在上面）
-      for (let j = 5; j >= 0; j--) {
+      // 六隻蝴蝶：莖的下端在節點上（從最後一隻畫起，第一隻疊在最上面）
+      for (let j = LAST; j >= 0; j--) {
         const sp = SP[j];
         if (!sp.img.complete || !sp.img.naturalWidth) continue;
-        const p = at(slots[j].s), h = slots[j].L, w = h * sp.img.naturalWidth / sp.img.naturalHeight;
-        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a);
+        const b = B[j], h = L * (1 - j * .03), w = h * sp.img.naturalWidth / sp.img.naturalHeight;
+        ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.a);
         ctx.drawImage(sp.img, -w * sp.tx, -h, w, h);
         ctx.restore();
       }
