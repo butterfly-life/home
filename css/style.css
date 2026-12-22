@@ -2989,3 +2989,18 @@ html.hero-flow #hero.hero{overflow:hidden}
 .garden{--gblue:#fff;border-top-color:#fff;background:#fff}
 .g-sky{background:#fff url(../assets/garden/bg.jpg?v=20261222a) 42% 0/cover no-repeat}
 #story .story-grid::after{background:#fff}
+
+/* ════════════════════════════════════════════════════════════════════
+   2026-12-22（二）
+   - 「蝴蝶也有十八變??」標題框：白底、藍色框線、藍色文字；寬度約畫面 72%（最寬 1360px），窄螢幕留左右邊距
+   - 蝴蝶介紹頁背景：素材從介紹區最上緣（含上方加高的 border-top）開始 → 和上一區的綠色雲朵重疊；
+     內文（文字卡）位置不變，和雲朵保持距離
+   ════════════════════════════════════════════════════════════════════ */
+.lc-next-box{display:block;box-sizing:border-box;width:min(1360px,72vw);max-width:calc(100% - 2 * var(--gut));margin:0 auto;
+  background:#fff;border:3px solid #2479A8;box-shadow:none}
+.lc-next .lc-next-box h3,.lc-next .lc-next-box p{color:#2479A8;text-shadow:none}
+.lc-next .lc-next-box p{opacity:1}
+.garden{background:#fff url(../assets/garden/bg.jpg?v=20261222a) 42% 0/cover no-repeat;background-origin:border-box;background-clip:border-box}
+.g-sky{background:none}
+#story .story-grid::after{background:#fff}
+.garden{border-top-color:transparent}   /* 框線會蓋在背景圖上 → 透明，素材才看得到 */
