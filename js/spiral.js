@@ -3,7 +3,7 @@
    - 第一隻蝴蝶就在游標上（這兩段裡不顯示網站原本的黑點游標）
    - 蝴蝶之間用「直線」相連（不是曲線）
    - 移動時：從第一隻開始依序被拉過去（每一段線有最長長度，拉直了才帶動下一隻）；
-     最後一隻會先釘在原地一下子（線被拉長），然後彈回第一隻蝴蝶的位置
+     最後一隻會先釘在原地一下子（線被拉長），然後彈回前一隻蝴蝶的位置
    - 靜止時：全部收回第一隻的位置（不再變成螺旋）
    - 進入這兩段時淡入，離開時淡出；觸控裝置、偏好減少動態時不啟用 */
 (() => {
@@ -75,15 +75,15 @@
     }
     const t = B[LAST], p = B[LAST - 1];
     if (tail === 'rest') {                                    // 收著：游標一動就釘在原地
-      spring(t, h.x, h.y, 150, 19, dt);
+      spring(t, p.x, p.y, 150, 19, dt);
       if (moved > .6) { tail = 'pin'; pinT = 0; t.vx = t.vy = 0; }
     } else if (tail === 'pin') {                              // 釘在原地一下子（線被拉長）
       pinT += dt;
       if (pinT > HOLD || Math.hypot(t.x - h.x, t.y - h.y) > GAP * 7) tail = 'back';
-    } else {                                                  // 彈回第一隻的位置（彈性大、會衝過頭再回來）
-      spring(t, h.x, h.y, 120, 7.5, dt);
+    } else {                                                  // 彈回前一隻（第五隻）的位置（彈性大、會衝過頭再回來）
+      spring(t, p.x, p.y, 120, 7.5, dt);
       tether(t, p, GAP * 1.6);
-      const still = Math.hypot(t.vx, t.vy) < 30 && Math.hypot(t.x - h.x, t.y - h.y) < 6;
+      const still = Math.hypot(t.vx, t.vy) < 30 && Math.hypot(t.x - p.x, t.y - p.y) < 6;
       if (still) tail = 'rest';
     }
     // 角度：蝴蝶朝「離開前一隻」的方向（莖朝向前一隻）；線太短時慢慢回到正立

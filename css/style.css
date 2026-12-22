@@ -3133,3 +3133,11 @@ body.bf-cursor .cursor *{visibility:hidden!important}
 @keyframes knSpin{to{transform:rotate(360deg)}}
 @media (max-width:860px){.kn-i{--kni:84px;right:28px;font-size:36px;bottom:-44px}}
 @media (prefers-reduced-motion:reduce){.kn-i::before{animation:none}}
+/* 2026-12-22：「i」移到圖卡右下角（跨在角上），不會被下緣切掉 */
+.kn-i{right:calc(var(--kni) * -.22);bottom:calc(var(--kni) * -.28)}
+@media (max-width:860px){.kn-i{right:-14px;bottom:-24px}}
+/* 2026-12-22（續）：「i」中心放在圖卡右下角內側（離右、下框線約 50px），不會被下一段蓋掉；
+   不要白底；黃色點點的圈再往外擴大一圈、慢慢旋轉，中間的 i 不動 */
+.kn-i{--kni:clamp(118px,10vw,150px);background:none;right:calc(52px - var(--kni) / 2);bottom:calc(56px - var(--kni) / 2);font-size:calc(var(--kni) * .3)}
+.kn-i::before{inset:0;border-width:calc(var(--kni) * .045)}
+@media (max-width:860px){.kn-i{--kni:96px;right:calc(36px - var(--kni) / 2);bottom:calc(40px - var(--kni) / 2);font-size:30px}}
