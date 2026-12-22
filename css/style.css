@@ -3018,3 +3018,46 @@ html.hero-flow #hero.hero{overflow:hidden}
 .lc-next .lc-next-box h3{color:#1F5F55}
 .lc-next .lc-next-box p{color:#2D4A43}
 #k-kingdom .kq-t,#k-enemy .kfaq-title{color:#fff}
+.lc-next .lc-next-box h3{white-space:normal;text-wrap:balance}   /* 英文標題較長，窄螢幕可換行 */
+
+/* ════════════════════════════════════════════════════════════════════
+   2026-12-22（四）「蝴蝶也有十八變??」後面加一條藍色橫帶（和介紹頁同一個藍）：
+   - 標題框的高度範圍內是實色藍，往上、往下各用一段漸層淡到上面的型態過程背景、下面的森林
+     （做法同知蝶百識 → 型態過程之間的漸層）
+   - 桌機：橫帶畫在 .lc-blocks 最底層（四個階段的方塊、文字與標題框都在它前面）；
+     位置＝標題框的 top（89.5%）＋標題框高度 --nh（js/cycle.js 量好設定）；往下那段漸層會超出這一區 →
+     .lc-stick 原本的 overflow:hidden 改成只裁左右上（clip-path），下方放行
+   - 手機（上下排）：橫帶畫在標題框自己後面
+   ════════════════════════════════════════════════════════════════════ */
+.lc{--nf:14vh}
+.lc:not(.lc-stack) .lc-stick{overflow:visible;clip-path:inset(0 0 calc(-1 * var(--nf) - 4vh) 0)}
+.lc:not(.lc-stack) .lc-blocks::before{content:"";position:absolute;left:0;right:0;pointer-events:none;
+  top:calc(89.5% - var(--nf));height:calc(var(--nh,140px) + var(--nf) * 2);
+  background:linear-gradient(rgba(144,209,234,0),rgba(144,209,234,.55) calc(var(--nf) * .55),var(--zblue) var(--nf),var(--zblue) calc(100% - var(--nf)),rgba(144,209,234,.55) calc(100% - var(--nf) * .55),rgba(144,209,234,0))}
+.lc.lc-stack .lc-next{isolation:isolate}
+.lc.lc-stack .lc-next::before{content:"";position:absolute;z-index:-1;left:50%;width:100vw;margin-left:-50vw;pointer-events:none;
+  top:calc(-1 * var(--nf));bottom:calc(-1 * var(--nf));
+  background:linear-gradient(rgba(144,209,234,0),rgba(144,209,234,.55) calc(var(--nf) * .55),var(--zblue) var(--nf),var(--zblue) calc(100% - var(--nf)),rgba(144,209,234,.55) calc(100% - var(--nf) * .55),rgba(144,209,234,0))}
+.lc.lc-stack .lc-sq,.lc.lc-stack .lc-tx{z-index:1}   /* 手機：方塊與文字疊在藍色橫帶的漸層前面 */
+
+/* ════════════════════════════════════════════════════════════════════
+   2026-12-22（五）
+   - 選單（手機／收合時的側邊選單）背景：米色 → 白色
+   - 遊戲（#pupa，原「垂蛹」）：背景米色 → 白色；文字與框線不用綠色，改用知蝶百識／型態過程卡片的同一組配色
+     （框線 #3E9C8F、標題 #1F5F55、內文深灰）
+   ════════════════════════════════════════════════════════════════════ */
+.nav.compact .menu-wrap{background:#fff}
+.pupa-sec{background:#fff}
+.pupa-t,.pi-n,.pupa-note h3{color:#1F5F55}
+.pi-k,.pupa-k{color:#3E9C8F}
+.pi-p{background:rgba(62,156,143,.1);border-left-color:#3E9C8F}
+.pz-t{background:#EDF5F3}
+.pz-t.on{border-color:#3E9C8F;background:#fff}
+.pz-t:focus-visible{outline-color:#3E9C8F}
+.pz-t.done::after{box-shadow:0 0 0 2px #fff}
+.pupa-note-in{border:3px solid #3E9C8F;background:#fff;box-shadow:6px 8px 0 #3E9C8F}
+.pupa-note-in::after{background:#fff;border-right:3px solid #3E9C8F;border-bottom:3px solid #3E9C8F}
+.pupa-end .pupa-note-k{color:#3E9C8F}
+.pupa-note-x{background:#3E9C8F;color:#fff}
+.pupa-note-x:hover{background:#2F7F73}
+@media (max-width:860px){.pupa-info{background:rgba(255,255,255,.94);border:2px solid #3E9C8F}}

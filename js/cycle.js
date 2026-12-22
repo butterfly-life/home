@@ -47,6 +47,8 @@
     canvas.style.height = H + 'px';
     canvas.style.transform = '';
     spread(H);
+    const nb = lc.querySelector('.lc-next');                // 標題框高度 → 後面那條藍色橫帶對齊用（CSS --nh）
+    if (nb) lc.style.setProperty('--nh', nb.offsetHeight + 'px');
     // 2026-12-22：不要視差 → 不再黏住、背景不再另外移動；整段高度＝背景圖的高度，跟著頁面正常捲動
     lc.style.height = H + 'px';
   };
