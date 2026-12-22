@@ -3004,3 +3004,17 @@ html.hero-flow #hero.hero{overflow:hidden}
 .g-sky{background:none}
 #story .story-grid::after{background:#fff}
 .garden{border-top-color:transparent}   /* 框線會蓋在背景圖上 → 透明，素材才看得到 */
+
+/* ════════════════════════════════════════════════════════════════════
+   2026-12-22（三）
+   - 介紹頁背景：素材最上緣是平切的，窄螢幕（手機）在雲朵凸起之間會看到切口 →
+     最上面疊一層白色漸層，切口淡入白底（被雲朵蓋住的地方看不到差別）
+   - 「蝴蝶也有十八變??」框線與文字：和上面型態過程的卡片同色（框線 --lcline、標題 #1F5F55、內文 #2D4A43）
+   - 「臺灣，蝴蝶王國」「天敵與常識」大標改白色
+   ════════════════════════════════════════════════════════════════════ */
+.garden{background:linear-gradient(#fff 0,#fff 14px,rgba(255,255,255,0) clamp(70px,9vw,120px)) 0 0/100% 100% no-repeat,
+  url(../assets/garden/bg.jpg?v=20261222a) 42% 0/cover no-repeat,#fff;background-origin:border-box;background-clip:border-box}
+.lc-next-box{border-color:var(--lcline,#3E9C8F)}
+.lc-next .lc-next-box h3{color:#1F5F55}
+.lc-next .lc-next-box p{color:#2D4A43}
+#k-kingdom .kq-t,#k-enemy .kfaq-title{color:#fff}
