@@ -445,6 +445,17 @@
      這一段被釘住，往下捲一次換一個畫面：大標＝蝴蝶名稱、主圖＝成蟲；
      游標靠近主圖時，四周彈出卵、蛹、幼蟲，成蟲變灰；
      底下一條進度線，每個畫面一個節點；最後一個畫面是「型態分類」大標＋說明（接到下一段） */
+  // 輪播大標：名稱逐字從煙霧裡浮現（空白用不換行空白，英文單字之間才有間距）
+  const kgsTitle = name => {
+    const chars = [...name];
+    return `<span class="sr-only">${name}</span>` +
+      chars.map((ch, k) => `<span class="sc" aria-hidden="true" style="--i:${k}">${ch === ' ' ? '&nbsp;' : ch}</span>`).join('') +
+      chars.map((ch, k) => `<i class="sw" aria-hidden="true" style="--i:${k};--x:${((k + .5) / chars.length * 100).toFixed(1)}%;--dx:${((Math.random() - .5) * 2).toFixed(2)}em"></i>`).join('');
+  };
+  document.addEventListener('langchange', () => {
+    const en = document.body.classList.contains('lang-en');
+    $$('.kgs-t[data-zh]').forEach(h => { h.innerHTML = kgsTitle(en ? h.dataset.nameEn : h.dataset.zh); });
+  });
   const kgShow = (() => {
     const kg = $('#k-grow'), grid = kg && kg.querySelector('.kg-grid');
     if (!grid) return null;
@@ -455,10 +466,10 @@
     const STAGE = [['卵', 'Egg'], ['幼蟲', 'Larva'], ['蛹', 'Pupa']];
     const screens = rows.map((row, i) => {
       const imgs = [...row.querySelectorAll('.kg-cell img')], b = row.querySelector('.kg-name b');   // 2026-12-19：輪播不顯示學名
-      const chars = [...b.textContent];   // 蝴蝶名稱逐字從煙霧裡浮現
+      // 2026-12-22：標題依語言顯示（中文＝中文名、英文＝英文名），切換語言時重畫；原本固定用建立當下的文字
+      const zh = b.dataset.zh !== undefined ? b.dataset.zh : b.textContent.trim(), en = b.dataset.en || zh;
       return `<section class="kgs-sc">` +
-        `<h3 class="kgs-t"><span class="sr-only">${b.textContent}</span>${chars.map((ch, k) => `<span class="sc" aria-hidden="true" style="--i:${k}">${ch}</span>`).join('')}` +
-        `${chars.map((ch, k) => `<i class="sw" aria-hidden="true" style="--i:${k};--x:${((k + .5) / chars.length * 100).toFixed(1)}%;--dx:${((Math.random() - .5) * 2).toFixed(2)}em"></i>`).join('')}</h3>` +
+        `<h3 class="kgs-t" data-zh="${zh.replace(/"/g, '&quot;')}" data-name-en="${en.replace(/"/g, '&quot;')}">${kgsTitle(document.body.classList.contains('lang-en') ? en : zh)}</h3>` +
         `<div class="kgs-stage"><div class="kgs-adult">${imgs[3] ? imgs[3].outerHTML : ''}</div>` +
         imgs.slice(0, 3).map((im, k) => `<figure class="kgs-sat kgs-s${k}">${im.outerHTML}<figcaption data-en="${STAGE[k][1]}">${STAGE[k][0]}</figcaption></figure>`).join('') +
         `</div></section>`;

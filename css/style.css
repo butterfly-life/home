@@ -3061,3 +3061,47 @@ html.hero-flow #hero.hero{overflow:hidden}
 .pupa-note-x{background:#3E9C8F;color:#fff}
 .pupa-note-x:hover{background:#2F7F73}
 @media (max-width:860px){.pupa-info{background:rgba(255,255,255,.94);border:2px solid #3E9C8F}}
+
+/* ════════════════════════════════════════════════════════════════════
+   2026-12-22（六）遊戲：化蛹失敗
+   - 先在畫面中間跳出大大的「失敗」兩字，四周變暗（.pupa-fail）
+   - 接著說明框（以及結尾畫面）在畫面正中間跳出，四周一樣暗（原本在左側的對話框樣式 → 置中卡片，不要尾巴）
+   ════════════════════════════════════════════════════════════════════ */
+.pupa-fail{position:absolute;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;background:rgba(14,22,20,.74);opacity:0;transition:opacity .35s ease;pointer-events:auto}
+.pupa-fail[hidden]{display:none}
+.pupa-fail.on{opacity:1}
+.pupa-fail span{font:900 clamp(96px,16vw,240px)/1 var(--title);letter-spacing:.12em;color:#fff;text-shadow:0 8px 40px rgba(194,69,58,.55);
+  transform:scale(.6);opacity:0;transition:transform .55s cubic-bezier(.34,1.56,.64,1),opacity .3s ease}
+.pupa-fail.on span{transform:none;opacity:1}
+.pupa-fail.out span{transform:scale(1.08);opacity:0;transition:transform .35s ease,opacity .3s ease}
+.pupa-note,.pupa-end{inset:0;left:0;top:0;right:0;bottom:0;width:auto;display:flex;align-items:center;justify-content:center;padding:var(--gut);
+  background:rgba(14,22,20,.74)!important}
+.pupa-note[hidden]{display:none}
+.pupa-note.nofade{transition:none}
+.pupa-note-in{width:min(560px,100%)}
+.pupa-note-in::after{display:none}
+@media (max-width:860px){.pupa-note,.pupa-end{left:0;right:0;top:0;bottom:0;width:auto}}
+/* 2026-12-22（六）臺灣，蝴蝶王國：島的顏色改青綠（assets/taiwan-teal.png，同知蝶百識框線色 #3E9C8F）；旁邊小標的底色綠 → 白 */
+.tw-island{filter:drop-shadow(0 18px 22px rgba(31,95,85,.2))}
+.kq-sub{background:#fff;color:#1F5F55}
+#k-conserve .kq-sub{background:var(--k-lime);color:#1C2A1B}
+/* 六種蝴蝶輪播的大標：綠 → 和其他區塊標題同色（深青 #1F5F55） */
+.kgs-t{color:#1F5F55}
+/* 藍色橫帶：位置改用 js/cycle.js 量到的標題框 top（--nt），標題框往下移時橫帶跟著移 */
+.lc:not(.lc-stack) .lc-blocks::before{top:calc(var(--nt,89.5%) - var(--nf))}
+
+/* 2026-12-22：頁尾改深灰；遊戲區純白、浮水印加粗 */
+.foot{--dark:#3A3C3E;background:#3A3C3E}
+#pupa.pupa-sec{background:#fff}
+.pupa-bg{font-weight:900;letter-spacing:-.01em;color:rgba(36,33,29,.06)}
+
+/* 2026-12-22：遊戲區蛹旁邊的特徵標籤（同輪播「卵／幼蟲／蛹」的膠囊字樣），輕輕浮動引誘玩家觸碰 */
+.pupa-tags{position:absolute;inset:0;z-index:2;pointer-events:none}
+.pupa-tag{position:absolute;left:0;top:0;white-space:nowrap;will-change:transform}
+.pupa-tag i{display:block;padding:7px 15px;border-radius:999px;background:#F6EAD2;color:#9A6420;font:700 clamp(14px,1.15vw,17px)/1.2 var(--title);font-style:normal;letter-spacing:.12em;box-shadow:0 6px 18px rgba(168,113,42,.16);opacity:0;transform:scale(.6);transition:opacity .4s ease,transform .5s cubic-bezier(.34,1.56,.64,1);transition-delay:calc(.35s + var(--k) * .25s)}
+.pupa-tags.on .pupa-tag i{opacity:1;transform:none;animation:pupaTagBob 3.2s ease-in-out calc(1s + var(--k) * -1.4s) infinite}
+.pupa-tags.gone .pupa-tag i{opacity:0;transform:scale(.8);transition-delay:0s;animation:none}
+body.lang-en .pupa-tag i{letter-spacing:.04em}
+@keyframes pupaTagBob{0%,100%{translate:0 0}50%{translate:0 -6px}}
+@media (prefers-reduced-motion:reduce){.pupa-tags.on .pupa-tag i{animation:none}}
+@media (max-width:860px){.pupa-tag i{padding:5px 11px;font-size:12px;letter-spacing:.06em}}

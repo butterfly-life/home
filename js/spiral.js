@@ -1,9 +1,7 @@
 ﻿/* 游標蝴蝶串（2026-12-22，參考使用者提供的漢堡網站游標效果）：六隻帶莖的蝴蝶剪影（assets/cursor-spiral/bf1–6.png，白色）
    - 只在「臺灣，蝴蝶王國」（#k-kingdom）與「天敵與常識」（#k-enemy）裡出現，畫面也只畫在這兩段的範圍內
-   - 一條細白線從游標拉出去，六隻蝴蝶依序（1→6，順序不變）掛在線上，像一串跟著游標跑的小尾巴
-   - 這條線是一個有物理性的物件（一串等距的節點）：
-       · 線頭固定在游標；每個節點有慣性（Verlet）、阻尼，並和前一個節點保持固定距離 → 移動時被拖成自由曲線、甩動
-       · 游標停下約 0.2 秒後，彈簧把整串捲回游標旁的小螺旋；再移動又被拉開
+   - 一條細白線從游標捲成一圈多的螺旋，六隻蝴蝶依序（1→6，順序不變）掛在線上
+   - 螺旋一直維持形狀（不會被拉成自由曲線），中心平順地跟著游標，整個螺旋慢慢旋轉
    - 進入這兩段時淡入，離開時淡出
    - 觸控裝置、偏好減少動態時不啟用 */
 (() => {
@@ -63,48 +61,18 @@
   document.addEventListener('pointerleave', () => { inside = false; });
 
   /* ---------- 物理 ---------- */
-  let rot = 0, still = 1, stillT = 1;
+  let rot = 0;
   const target = (i, c, s) => { const p = rest[i]; return [cx + p.x * c - p.y * s, cy + p.x * s + p.y * c]; };
   const resetChain = () => {
     const n = rest.length, c = Math.cos(rot), s = Math.sin(rot);
     P = new Float32Array(n * 2); Q = new Float32Array(n * 2);
     for (let i = 0; i < n; i++) { const [x, y] = target(i, c, s); P[i * 2] = Q[i * 2] = x; P[i * 2 + 1] = Q[i * 2 + 1] = y; }
   };
-  const step = (dt, hx, hy) => {
-    const n = rest.length;
-    // 游標停下來多久 → still 0（移動中）～1（靜止，捲回螺旋）
-    const spd = Math.hypot(hx, hy) / dt;
-    stillT = spd > 50 ? 0 : stillT + dt;
-    const want = Math.max(0, Math.min(1, (stillT - .18) / .45));
-    still += (want - still) * Math.min(1, dt * (want > still ? 3 : 14));
-    // 螺旋的方向跟著最後移動的方向轉（尾巴捲回時自然地從拖曳的那一側捲起）
-    if (spd > 50) { const ta = Math.atan2(-hy, -hx) - 1.2; let d = ta - rot; d = Math.atan2(Math.sin(d), Math.cos(d)); rot += d * Math.min(1, dt * 3); }
-    const c = Math.cos(rot), s = Math.sin(rot);
-    const k = 1 - Math.exp(-(.25 + 7 * still * still) * dt);    // 拉回螺旋的彈簧（移動時幾乎沒有 → 自由曲線）
-    const damp = Math.exp(-(2.6 + 3 * still) * dt);
-    const g = 260 * (1 - still) * dt * dt;                        // 移動時一點點往下垂（像真的線）
-    P[0] = cx; P[1] = cy; Q[0] = cx; Q[1] = cy;
-    for (let i = 1; i < n; i++) {
-      const ix = i * 2, iy = ix + 1;
-      const vx = (P[ix] - Q[ix]) * damp, vy = (P[iy] - Q[iy]) * damp;
-      Q[ix] = P[ix]; Q[iy] = P[iy];
-      let x = P[ix] + vx, y = P[iy] + vy + g;
-      const [tx, ty] = target(i, c, s);
-      x += (tx - x) * k; y += (ty - y) * k;
-      P[ix] = x; P[iy] = y;
-    }
-    // 長度限制：每個節點和前一個保持 DS（從線頭往後跟隨 → 被游標拖著走）
-    for (let i = 1; i < n; i++) {
-      const ix = i * 2, px = P[ix - 2], py = P[ix - 1];
-      const dx = P[ix] - px, dy = P[ix + 1] - py, d = Math.hypot(dx, dy) || 1e-6, f = DS / d;
-      P[ix] = px + dx * f; P[ix + 1] = py + dy * f;
-    }
-    // 輕微平滑（線有一點硬度，不會折成尖角）
-    for (let i = 1; i < n - 1; i++) {
-      const ix = i * 2;
-      P[ix] += ((P[ix - 2] + P[ix + 2]) / 2 - P[ix]) * .15;
-      P[ix + 1] += ((P[ix - 1] + P[ix + 3]) / 2 - P[ix + 1]) * .15;
-    }
+  // 2026-12-22：不再變成自由曲線 → 一直維持螺旋形狀，跟著游標移動，並且慢慢旋轉
+  const step = dt => {
+    rot += dt * .35;                                          // 約 18 秒轉一圈
+    const n = rest.length, c = Math.cos(rot), s = Math.sin(rot);
+    for (let i = 0; i < n; i++) { const [x, y] = target(i, c, s); P[i * 2] = x; P[i * 2 + 1] = y; }
   };
   // 沿線長度 s 的位置與切線方向
   const at = s => {
@@ -124,13 +92,13 @@
     const wasHidden = vis === 0;
     vis = inside ? Math.min(1, vis + dt / .35) : Math.max(0, vis - dt / .45);   // 進入淡入、離開淡出
     let hx = 0, hy = 0;
-    if (cx === null || (wasHidden && inside)) { cx = mx; cy = my; resetChain(); still = stillT = 1; }
+    if (cx === null || (wasHidden && inside)) { cx = mx; cy = my; resetChain(); }
     else if (inside) {
-      const nx = cx + (mx - cx) * Math.min(1, dt * 22), ny = cy + (my - cy) * Math.min(1, dt * 22);
+      const nx = cx + (mx - cx) * Math.min(1, dt * 12), ny = cy + (my - cy) * Math.min(1, dt * 12);
       hx = nx - cx; hy = ny - cy; cx = nx; cy = ny;
     }
     if (!P) resetChain();
-    step(dt, hx, hy);
+    step(dt);
 
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     ctx.clearRect(0, 0, W, H);

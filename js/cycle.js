@@ -34,7 +34,8 @@
       prev = { l: Math.min(tx.offsetLeft, sq ? sq.offsetLeft : 1e9), r: Math.max(tx.offsetLeft + tx.offsetWidth, sq ? sq.offsetLeft + sq.offsetWidth : 0), b: bottom };
     });
     const next = lc.querySelector('.lc-next');
-    if (next && prev) next.style.top = Math.min(prev.b + GAP * .8, H - next.offsetHeight - H * .012) + 'px';
+    // 2026-12-22：一定放在成蟲那一區下方、保持間距（不再為了留在背景圖裡而往上疊到成蟲的文字框）；放不下時這一段稍微加高（layout）
+    if (next && prev) next.style.top = (prev.b + GAP * 1.2) + 'px';
   };
 
   const isStack = () => innerWidth < 760 || innerWidth / innerHeight < 1.1;
@@ -47,10 +48,15 @@
     canvas.style.height = H + 'px';
     canvas.style.transform = '';
     spread(H);
-    const nb = lc.querySelector('.lc-next');                // 標題框高度 → 後面那條藍色橫帶對齊用（CSS --nh）
-    if (nb) lc.style.setProperty('--nh', nb.offsetHeight + 'px');
-    // 2026-12-22：不要視差 → 不再黏住、背景不再另外移動；整段高度＝背景圖的高度，跟著頁面正常捲動
-    lc.style.height = H + 'px';
+    const nb = lc.querySelector('.lc-next');                // 標題框位置與高度 → 後面那條藍色橫帶對齊用（CSS --nt、--nh）
+    let need = H;
+    if (nb) {
+      lc.style.setProperty('--nt', nb.offsetTop + 'px');
+      lc.style.setProperty('--nh', nb.offsetHeight + 'px');
+      need = Math.max(H, nb.offsetTop + nb.offsetHeight + H * .02);
+    }
+    // 2026-12-22：不要視差 → 不再黏住、背景不再另外移動；整段高度＝背景圖的高度（標題框放不下時再加高一點），跟著頁面正常捲動
+    lc.style.height = need + 'px';
   };
   addEventListener('resize', layout);
   addEventListener('load', layout);

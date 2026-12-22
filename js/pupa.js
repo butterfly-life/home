@@ -22,6 +22,8 @@
   const note2 = document.getElementById('pupaNote2'), note2X = document.getElementById('pupaNote2X');   // 帶蛹：絲帶斷掉的說明
   const headT = document.getElementById('pupaT'), hintT = document.getElementById('pupaHint');
   const end = document.getElementById('pupaEnd'), endX = document.getElementById('pupaEndX');
+  const fail = document.getElementById('pupaFail');          // 化蛹失敗時先跳出的「失敗」兩字
+  let failT = [];
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const isEn = () => document.body.classList.contains('lang-en');
   const L = (zh, en) => isEn() ? en : zh;
@@ -269,7 +271,7 @@
     if (d.hits >= HITS) {
       g.broken = true; g.age = 0; g.w = Math.max(g.w, 0) + 2.4;
       d.done = true; renderThumbs(); renderInfo();
-      setTimeout(() => { if (DATA[cur] === d) show(note2 || note); }, 2000);
+      failT.push(setTimeout(() => { if (DATA[cur] === d) failThen(note2 || note); }, 1600));
       return;
     }
     g.w += 3.2 + d.hits * .35;                               // 頭被往外推（往外最多擺到絲帶的長度，再被拉回）
@@ -379,6 +381,48 @@
     }
   };
 
+  /* ---------- 2026-12-22：蛹旁邊的特徵小標籤（同輪播「卵／幼蟲／蛹」的膠囊字樣），用問句引誘玩家去點 ---------- */
+  // 兩個標籤跟著蛹移動（稍微慢半拍，像飄在旁邊）；羽化或化蛹失敗後收起來
+  const TAGS = {
+    idea: [['金黃色帶黑點？', 'Golden with black dots?'], ['像顆小寶石？', 'A tiny jewel?']],
+    euploea: [['銀亮得像鏡子？', 'Shiny as a mirror?'], ['藍紫色的反光？', 'A blue-violet sheen?']],
+    tirumala: [['深綠色的？', 'Deep green?'], ['躲在葉子間？', 'Hiding in the leaves?']],
+    kallima: [['邊緣有尖刺？', 'Spiky edges?'], ['像一片枯葉？', 'A dead leaf?']],
+    demoleus: [['鮮綠色的？', 'Bright green?'], ['腰上綁著絲帶？', 'Tied with a silk belt?']],
+    polytes: [['綠色漸層到褐色？', 'Green fading to brown?'], ['像一截小樹枝？', 'A little twig?']]
+  };
+  const tagBox = document.createElement('div');
+  tagBox.className = 'pupa-tags'; tagBox.setAttribute('aria-hidden', 'true');
+  sec.appendChild(tagBox);
+  let tagEls = [], tagPos = null;
+  const renderTags = () => {
+    const list = TAGS[DATA[cur].id] || [];
+    tagBox.innerHTML = list.map((x, k) => `<span class="pupa-tag" style="--k:${k}"><i>${isEn() ? x[1] : x[0]}</i></span>`).join('');
+    tagEls = [...tagBox.children]; tagPos = null;
+    tagBox.classList.remove('on'); requestAnimationFrame(() => requestAnimationFrame(() => tagBox.classList.add('on')));
+  };
+  const placeTags = frame => {
+    const d = DATA[cur];
+    tagBox.classList.toggle('gone', !!(d.done || d.bf));
+    let c, spots;
+    if (d.type === 'girdle') {                               // 帶蛹：樹枝在左邊 → 兩個標籤都放在蛹的右側
+      const { pw, x0 } = gDims(d); c = gToWorld(d, x0 + pw / 2, -BR.GH * .5);
+      spots = [[PH * .62, -PH * .42], [PH * .78, PH * .2]];
+    } else {                                                 // 垂蛹：左上、右下各一個
+      const p = tip(), s = Math.sin(P.th), co = Math.cos(P.th);
+      c = { x: p.x - s * PH * .5, y: p.y + co * PH * .5 };
+      spots = [[-PH * .62, -PH * .22], [PH * .62, PH * .2]];
+    }
+    const want = spots.map(([dx, dy]) => ({ x: c.x + dx, y: c.y + dy }));
+    if (!tagPos) tagPos = want.map(o => ({ ...o }));
+    const k = Math.min(1, frame * 5);
+    tagEls.forEach((el, i) => {
+      const w = want[i], q = tagPos[i]; if (!w) return;
+      q.x += (w.x - q.x) * k; q.y += (w.y - q.y) * k;
+      el.style.transform = `translate(${q.x.toFixed(1)}px,${q.y.toFixed(1)}px) translate(-50%,-50%)`;
+    });
+  };
+
   let last = 0, acc = 0, seen = false;
   const DT = 1 / 120;
   const loop = now => {
@@ -392,6 +436,7 @@
     shake = Math.max(0, shake - frame * 1.6);
     stepBf(DATA[cur], frame);
     draw(now);
+    placeTags(frame);
   };
 
   /* ---------- 資料面板、縮圖、說明、結尾 ---------- */
@@ -432,7 +477,7 @@
   };
   const select = i => {
     cur = i; DATA.forEach(d => { if (!d.done) { d.hits = 0; d.g = null; } });
-    hide(note); hide(note2); info.classList.remove('on'); buildRope(1); renderThumbs();
+    failT.forEach(clearTimeout); failT = []; hide(fail); hide(note); hide(note2); info.classList.remove('on'); buildRope(1); renderThumbs(); renderTags();
     sec.classList.remove('over', 'tap');
   };
   thumbs.addEventListener('click', e => {
@@ -441,7 +486,18 @@
   });
   const show = el => { if (!el) return; el.hidden = false; requestAnimationFrame(() => el.classList.add('on')); const btn = el.querySelector('button'); if (btn) btn.focus({ preventScroll: true }); };
   const hide = el => { if (!el) return; el.classList.remove('on'); el.hidden = true; };
-  const showNote = () => show(note);
+  /* 2026-12-22：化蛹失敗時先在畫面中間跳出大大的「失敗」兩字（四周變暗），約 1.3 秒後換成說明框（同樣在畫面中間、四周暗） */
+  const failThen = el => {
+    if (!fail) { show(el); return; }
+    fail.hidden = false; requestAnimationFrame(() => fail.classList.add('on'));
+    failT.push(setTimeout(() => fail.classList.add('out'), 1300));          // 「失敗」淡出
+    failT.push(setTimeout(() => {                                           // 換成說明框：暗底直接接上，不閃一下
+      el.classList.add('nofade'); show(el);
+      fail.classList.remove('on', 'out'); fail.hidden = true;
+      setTimeout(() => el.classList.remove('nofade'), 120);
+    }, 1650));
+  };
+  const showNote = () => failThen(note);
   noteX.addEventListener('click', () => {
     hide(note);
     if (DATA.every(d => d.done)) setTimeout(() => show(end), 400);   // 六個都失敗了 → 結尾畫面
@@ -516,7 +572,7 @@
 
   new IntersectionObserver(es => { seen = es[0].isIntersecting; }, { rootMargin: '120px' }).observe(sec);
   addEventListener('resize', resize);
-  document.addEventListener('langchange', () => { renderThumbs(); if (info.classList.contains('on')) renderInfo(); });
-  resize(); buildRope(1); renderThumbs();
+  document.addEventListener('langchange', () => { renderThumbs(); renderTags(); if (info.classList.contains('on')) renderInfo(); });
+  resize(); buildRope(1); renderThumbs(); renderTags();
   requestAnimationFrame(loop);
 })();
