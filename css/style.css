@@ -3141,3 +3141,12 @@ body.bf-cursor .cursor *{visibility:hidden!important}
 .kn-i{--kni:clamp(118px,10vw,150px);background:none;right:calc(52px - var(--kni) / 2);bottom:calc(56px - var(--kni) / 2);font-size:calc(var(--kni) * .3)}
 .kn-i::before{inset:0;border-width:calc(var(--kni) * .045)}
 @media (max-width:860px){.kn-i{--kni:96px;right:calc(36px - var(--kni) / 2);bottom:calc(40px - var(--kni) / 2);font-size:30px}}
+
+/* 2026-12-22：結語「種下花草，走近蝴蝶世界」：米色背景改藍色（同臺灣蝴蝶王國），文字白色；種花後不再變成草地色、字也不改深色 */
+.tri{background:var(--zblue,#90D1EA)}
+.tri-in,.tri-in.bright{color:#fff;background:var(--zblue,#90D1EA)}
+.tri-grass{display:none}
+.tri-meta dt{color:#fff;opacity:.85}
+.tri-p{color:#fff}
+.tri-hint{background:rgba(255,255,255,.22);border-color:rgba(255,255,255,.55);color:#fff}
+.tri-hint i{color:#fff}
