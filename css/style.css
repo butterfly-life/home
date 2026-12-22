@@ -3113,7 +3113,8 @@ body.lang-en .pupa-tag i{letter-spacing:.04em}
 /* 臺灣蝴蝶王國／天敵與常識：拿掉背景的植物素材；游標改成蝴蝶串時隱藏原本的黑點 */
 #k-kingdom .px-front,#k-enemy .px-front,#k-kingdom>.pxbg,#k-enemy>.pxbg{display:none}
 .cursor{transition:opacity .25s ease}
-body.bf-cursor .cursor{opacity:0}
+body.bf-cursor .cursor{opacity:0!important;visibility:hidden!important}
+body.bf-cursor .cursor *{visibility:hidden!important}
 /* 地圖定位：鮮綠色、只留一行地名，標籤放到定位點左邊（不壓到右側內文） */
 .tw-ring{border-color:#4CC23A}
 .tw-tag{left:auto;right:22px;bottom:24px;padding:6px 12px;transform:translateX(8px)}
@@ -3124,3 +3125,11 @@ body.bf-cursor .cursor{opacity:0}
 .kfaq-list .q-ico,.kfaq-list button:hover .q-ico,.kfaq-list button:focus-visible .q-ico{filter:brightness(0) invert(1);opacity:1}
 .kfaq-list button::before{background:#3E9C8F}
 .kfaq-list button:hover .q-t,.kfaq-list button:focus-visible .q-t{color:#fff}
+
+/* 2026-12-22：知蝶百識的黃色「i」放大，固定在圖卡右下角、跨在底部框線上；外圈的點點會慢慢轉（中間的 i 不動） */
+.kn-i{right:clamp(60px,9vw,120px);bottom:calc(var(--kni) / -2 - 2px);--kni:clamp(96px,9vw,130px);width:var(--kni);height:var(--kni);border:0;background:#fff;z-index:2;
+  font:700 calc(var(--kni) * .44)/1 Georgia,serif;color:#E0AE10}
+.kn-i::before{content:"";position:absolute;inset:0;border:calc(var(--kni) * .06) dotted #F2C230;border-radius:50%;animation:knSpin 14s linear infinite}
+@keyframes knSpin{to{transform:rotate(360deg)}}
+@media (max-width:860px){.kn-i{--kni:84px;right:28px;font-size:36px;bottom:-44px}}
+@media (prefers-reduced-motion:reduce){.kn-i::before{animation:none}}

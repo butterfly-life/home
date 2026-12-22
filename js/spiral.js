@@ -1,4 +1,4 @@
-﻿/* 游標蝴蝶串（2026-12-22 改版）：六隻帶莖的蝴蝶剪影（assets/cursor-spiral/bf1–6.png，白色）
+﻿/* 游標蝴蝶串（2026-12-22 改版）：六隻蝴蝶剪影（assets/cursor-spiral/bf1–6.png，白色；原檔 assets/_source/cursor-butterflies-orange.png）
    - 只在「臺灣，蝴蝶王國」（#k-kingdom）與「天敵與常識」（#k-enemy）裡出現，畫面也只畫在這兩段的範圍內
    - 第一隻蝴蝶就在游標上（這兩段裡不顯示網站原本的黑點游標）
    - 蝴蝶之間用「直線」相連（不是曲線）
@@ -11,9 +11,8 @@
   const zones = ['#k-kingdom', '#k-enemy'].map(s => document.querySelector(s)).filter(Boolean);
   if (!zones.length) return;
 
-  // 六隻蝴蝶：tx＝莖最下端在圖上的水平位置（0～1，量自原圖）
-  const TX = [.516, .532, .54, .557, .616, .629];
-  const SP = TX.map((tx, i) => { const img = new Image(); img.src = `assets/cursor-spiral/bf${i + 1}.png?v=1`; return { img, tx }; });
+  // 六隻蝴蝶（2026-12-22 換成使用者提供的剪影，轉成白色；沒有莖 → 以蝴蝶中心掛在線上）
+  const SP = [1, 2, 3, 4, 5, 6].map(i => { const img = new Image(); img.src = `assets/cursor-spiral/bf${i}.png?v=2`; return { img }; });
   const n = SP.length, LAST = n - 1;
 
   const cv = document.createElement('canvas');
@@ -26,8 +25,8 @@
   const build = () => {
     W = innerWidth; H = innerHeight; DPR = Math.min(2, devicePixelRatio || 1);
     cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
-    L = Math.max(46, Math.min(70, Math.min(W, H) * .075));   // 蝴蝶大小（含莖）
-    GAP = L * 1.35;                                           // 每一段線的最長長度
+    L = Math.max(44, Math.min(64, Math.min(W, H) * .068));   // 蝴蝶寬度
+    GAP = L * 1.5;                                            // 每一段線的最長長度
   };
   build();
   addEventListener('resize', build);
@@ -120,13 +119,13 @@
       ctx.beginPath(); ctx.moveTo(B[0].x, B[0].y);
       for (let i = 1; i < n; i++) ctx.lineTo(B[i].x, B[i].y);
       ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 1.4; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.stroke();
-      // 六隻蝴蝶：莖的下端在節點上（從最後一隻畫起，第一隻疊在最上面）
+      // 六隻蝴蝶：中心在節點上（從最後一隻畫起，第一隻疊在最上面）
       for (let j = LAST; j >= 0; j--) {
         const sp = SP[j];
         if (!sp.img.complete || !sp.img.naturalWidth) continue;
-        const b = B[j], h = L * (1 - j * .03), w = h * sp.img.naturalWidth / sp.img.naturalHeight;
+        const b = B[j], w = L * (1 - j * .03), h = w * sp.img.naturalHeight / sp.img.naturalWidth;
         ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.a);
-        ctx.drawImage(sp.img, -w * sp.tx, -h, w, h);
+        ctx.drawImage(sp.img, -w / 2, -h / 2, w, h);
         ctx.restore();
       }
       ctx.restore();
