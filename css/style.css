@@ -3150,3 +3150,15 @@ body.bf-cursor .cursor *{visibility:hidden!important}
 .tri-p{color:#fff}
 .tri-hint{background:rgba(255,255,255,.22);border-color:rgba(255,255,255,.55);color:#fff}
 .tri-hint i{color:#fff}
+
+/* 2026-12-29：介紹（地球輪播）底部漸層淡出成下一段（知蝶百識）的水藍，兩段之間不再有一條硬邊 */
+.garden::after{display:block;height:clamp(140px,24vh,260px);z-index:44;
+  background:linear-gradient(to bottom,rgba(144,209,234,0) 0%,rgba(144,209,234,.35) 40%,rgba(144,209,234,.8) 75%,var(--kblue,#90D1EA) 100%)}
+@supports (color:color(display-p3 0 0 0)){.garden::after{background:linear-gradient(to bottom,rgba(144,209,234,0) 0%,rgba(144,209,234,.35) 40%,rgba(144,209,234,.8) 75%,color(display-p3 .5647 .8196 .9176) 100%)}}
+
+/* 2026-12-29：輪播主體蝴蝶的陰影 —— 第一層是陰影（同一張圖壓黑＋模糊，往右下錯開），第二層是蝴蝶本體；不要太明顯 */
+.kgs-adult{display:grid;place-items:center}
+.kgs-adult img{grid-area:1/1;filter:none}
+.kgs-adult .kgs-sh{filter:brightness(0) blur(12px);opacity:.2;transform:translate(16px,34px) scale(.95);pointer-events:none}
+.kgs-sc.reveal .kgs-adult img:not(.kgs-sh){filter:grayscale(1) brightness(1.05) opacity(.55)}
+.kgs-sc.reveal .kgs-adult .kgs-sh{filter:brightness(0) blur(12px);opacity:.08;transform:translate(14px,30px) scale(.88)}

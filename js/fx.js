@@ -470,7 +470,7 @@
       const zh = b.dataset.zh !== undefined ? b.dataset.zh : b.textContent.trim(), en = b.dataset.en || zh;
       return `<section class="kgs-sc">` +
         `<h3 class="kgs-t" data-zh="${zh.replace(/"/g, '&quot;')}" data-name-en="${en.replace(/"/g, '&quot;')}">${kgsTitle(document.body.classList.contains('lang-en') ? en : zh)}</h3>` +
-        `<div class="kgs-stage"><div class="kgs-adult">${imgs[3] ? imgs[3].outerHTML : ''}</div>` +
+        `<div class="kgs-stage"><div class="kgs-adult">${imgs[3] ? imgs[3].outerHTML.replace('<img ', '<img aria-hidden="true" class="kgs-sh" ') + imgs[3].outerHTML : ''}</div>` +   // 2026-12-29：第一層＝陰影（同一張圖壓黑、模糊、往下錯開），第二層＝蝴蝶
         imgs.slice(0, 3).map((im, k) => `<figure class="kgs-sat kgs-s${k}">${im.outerHTML}<figcaption data-en="${STAGE[k][1]}">${STAGE[k][0]}</figcaption></figure>`).join('') +
         `</div></section>`;
     });
