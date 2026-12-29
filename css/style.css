@@ -3176,3 +3176,9 @@ body.bf-cursor .cursor *{visibility:hidden!important}
 .kgs-adult .kgs-sh{filter:brightness(0) blur(14px);opacity:.36;transform:translate(22px,46px) scale(.96)}
 .kgs-sc.reveal .kgs-adult .kgs-sh{opacity:.14;transform:translate(18px,38px) scale(.88)}
 @media (prefers-reduced-motion:reduce){.kgs-sc.on .kgs-land,.kgs-jelly.boing{animation:none}.kgs-track{transition:none}}
+
+/* 2026-12-29：「從利用，轉為保育」：整片的白霧拿掉，只在文字底下留一團柔邊的白霧（邊緣漸漸透明，看不出框） */
+.learn>#k-conserve::before{display:none}
+#k-conserve .kq-txt{position:relative;isolation:isolate}
+#k-conserve .kq-txt::before{content:"";position:absolute;z-index:-1;inset:-16% -10%;border-radius:60px;pointer-events:none;
+  background:rgba(246,244,239,.8);filter:blur(22px)}
