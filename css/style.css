@@ -3225,3 +3225,40 @@ body.bf-cursor .cursor *{visibility:hidden!important}
   background:linear-gradient(var(--zblue) 0,var(--zblue) calc(100% - var(--nf)),rgba(144,209,234,0) 100%)}
 .lc:not(.lc-stack) .lc-blocks::before{height:calc(var(--arch) + 1.5vh + var(--nh,140px) + 7vh);
   background:linear-gradient(var(--zblue) 0,var(--zblue) calc(100% - 6.5vh),rgba(144,209,234,.5) calc(100% - 3vh),rgba(144,209,234,0) 100%)}
+
+/* 2026-12-29：選單右側兩個圓形按鈕 —— 「導讀」（聲波線條，js/narrate.js）與「音樂」（音符，js/music.js）
+   音樂關閉時音符上有一條紅色斜線（像靜音）；播放時斜線消失、兩側出現聲波弧線並輕輕擺動 */
+.nbtn{position:relative;z-index:3;display:flex;align-items:center;gap:10px;margin-left:12px;padding:0;color:inherit;cursor:pointer;background:none;border:0;
+  transition:opacity .4s ease,transform .5s cubic-bezier(.2,.8,.2,1)}
+.nbtn + .nbtn{margin-left:10px}
+.nbtn-ico{flex:none;display:flex;align-items:center;justify-content:center;gap:3px;width:40px;height:40px;border-radius:50%;
+  background:rgba(127,185,214,.92);border:2px solid rgba(255,255,255,.9);box-shadow:0 0 10px rgba(255,255,255,.55),inset 0 0 8px rgba(255,255,255,.35);transition:transform .25s ease,background .25s ease}
+.nbtn:hover .nbtn-ico{transform:scale(1.08);background:rgba(110,170,204,.96)}
+.nbtn:focus-visible{outline:none}.nbtn:focus-visible .nbtn-ico{outline:2px solid #3E9C8F;outline-offset:3px}
+.nbtn-t{display:none;font:500 13px/1 var(--sans);letter-spacing:.14em}
+/* 導讀：聲波線條；開啟時線條跳動、圓底轉藍綠 */
+.nbtn-bars i{width:3px;height:16px;border-radius:2px;background:#fff;transform:scaleY(var(--s));transform-origin:50% 50%}
+.nbtn-bars i:nth-child(1){--s:.35}.nbtn-bars i:nth-child(2){--s:.7}.nbtn-bars i:nth-child(3){--s:1}.nbtn-bars i:nth-child(4){--s:.6}.nbtn-bars i:nth-child(5){--s:.3}
+.narrate:not(.on) .nbtn-bars i{opacity:.8}
+.narrate.on .nbtn-ico{background:#3E9C8F}
+.narrate.on .nbtn-bars i{animation:musicBar .9s ease-in-out infinite alternate}
+.narrate.on .nbtn-bars i:nth-child(2){animation-delay:-.3s}.narrate.on .nbtn-bars i:nth-child(3){animation-delay:-.6s}.narrate.on .nbtn-bars i:nth-child(4){animation-delay:-.15s}.narrate.on .nbtn-bars i:nth-child(5){animation-delay:-.45s}
+/* 音樂：音符＋聲波弧線＋紅色斜線 */
+.music .note{width:28px;height:28px;overflow:visible}
+.music .note .nt{fill:#fff}
+.music .note .arc{fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;opacity:0;transition:opacity .3s ease}
+.music .note .slash{fill:none;stroke:#E0453A;stroke-width:3.2;stroke-linecap:round;filter:drop-shadow(0 0 1.5px #fff);transition:opacity .25s ease,stroke-dashoffset .35s ease;stroke-dasharray:32;stroke-dashoffset:0}
+.music.on .note .slash{opacity:0;stroke-dashoffset:32}
+.music.on .note .arc{opacity:.95;animation:noteArc 1.15s ease-in-out infinite alternate}
+.music.on .note .nt{transform-origin:50% 60%;animation:noteBob 1.15s ease-in-out infinite alternate}
+@keyframes noteArc{from{opacity:.35}to{opacity:1}}
+@keyframes noteBob{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
+/* 選單收合／小螢幕面板 */
+.nav.fold:not(.compact) .nbtn{opacity:0;pointer-events:none}
+.nav.compact .nbtn{margin:16px 0 0;opacity:0;transform:translateX(40px)}
+.nav.compact.open .nbtn{opacity:1;transform:none;transition-delay:.66s}
+.nav.compact.open .nbtn + .nbtn{transition-delay:.72s}
+.nav.compact .nbtn-t{display:inline;color:var(--ink-mute)}
+@media (prefers-reduced-motion:reduce){.narrate.on .nbtn-bars i,.music.on .note .arc,.music.on .note .nt{animation:none}}
+
+.music .note{width:34px;height:34px}

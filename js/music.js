@@ -144,7 +144,7 @@
     ctx.resume();
     t0 = null;                                                // 從目前的位置接著播
     const t = ctx.currentTime;
-    master.gain.cancelScheduledValues(t); master.gain.setValueAtTime(master.gain.value, t); master.gain.linearRampToValueAtTime(VOL, t + 1.5);
+    master.gain.cancelScheduledValues(t); master.gain.setValueAtTime(master.gain.value, t); master.gain.linearRampToValueAtTime(level(), t + 1.5);
     schedule(); clearInterval(timer); timer = setInterval(schedule, 250);
     playing = true;
   };
@@ -155,6 +155,15 @@
     clearInterval(timer); timer = 0; playing = false;
     setTimeout(() => { if (!playing && ctx) ctx.suspend(); }, 1300);
   };
+  // 導讀模式在唸的時候，音樂音量壓低到三成，唸完再回來
+  let duck = false;
+  const level = () => VOL * (duck ? .3 : 1);
+  document.addEventListener('narrate', e => {
+    duck = !!(e.detail && e.detail.speaking);
+    if (!ctx || !playing) return;
+    const t = ctx.currentTime;
+    master.gain.cancelScheduledValues(t); master.gain.setValueAtTime(master.gain.value, t); master.gain.linearRampToValueAtTime(level(), t + .5);
+  });
   btn.addEventListener('click', () => {
     const on = btn.getAttribute('aria-pressed') !== 'true';
     btn.setAttribute('aria-pressed', String(on));
