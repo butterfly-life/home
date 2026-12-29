@@ -35,7 +35,9 @@
     });
     const next = lc.querySelector('.lc-next');
     // 2026-12-22：一定放在成蟲那一區下方、保持間距（不再為了留在背景圖裡而往上疊到成蟲的文字框）；放不下時這一段稍微加高（layout）
-    if (next && prev) next.style.top = (prev.b + GAP * 1.2) + 'px';
+    // 2026-12-29：標題上方要留出藍色圖塊凸圓（--arch，同 CSS 的 clamp(50px,8vw,130px)）的高度，凸圓才不會蓋到成蟲卡片
+    const ARCH = Math.min(90, Math.max(40, innerWidth * .055));
+    if (next && prev) next.style.top = (prev.b + GAP * 1.2 + ARCH + H * .015) + 'px';
   };
 
   const isStack = () => innerWidth < 760 || innerWidth / innerHeight < 1.1;

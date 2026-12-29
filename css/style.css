@@ -3185,3 +3185,43 @@ body.bf-cursor .cursor *{visibility:hidden!important}
 
 /* 2026-12-29：地圖縮圖換成新網頁（台灣蝴蝶樂園 /park/）的總入口視角；手機版置中，讓入口拱門與小熊在畫面中間 */
 @media (max-width:860px){.zi-bg{background-position:50% center}}
+
+/* 2026-12-29：選單的「音樂」按鈕（js/music.js）：淺藍圓底＋白色光邊，中間是聲波線條；播放中線條會跳動 */
+.music{position:relative;z-index:3;display:flex;align-items:center;gap:10px;margin-left:12px;padding:0;color:inherit;cursor:pointer;background:none;border:0;
+  transition:opacity .4s ease,transform .5s cubic-bezier(.2,.8,.2,1)}
+.music-ico{flex:none;display:flex;align-items:center;justify-content:center;gap:3px;width:40px;height:40px;border-radius:50%;
+  background:rgba(127,185,214,.92);border:2px solid rgba(255,255,255,.9);box-shadow:0 0 10px rgba(255,255,255,.55),inset 0 0 8px rgba(255,255,255,.35);transition:transform .25s ease,background .25s ease}
+.music-ico i{width:3px;height:16px;border-radius:2px;background:#fff;transform:scaleY(var(--s));transform-origin:50% 50%}
+.music-ico i:nth-child(1){--s:.35}.music-ico i:nth-child(2){--s:.7}.music-ico i:nth-child(3){--s:1}.music-ico i:nth-child(4){--s:.6}.music-ico i:nth-child(5){--s:.3}
+.music:not(.on) .music-ico i{opacity:.75}
+.music.on .music-ico i{animation:musicBar .9s ease-in-out infinite alternate}
+.music.on .music-ico i:nth-child(2){animation-delay:-.3s}.music.on .music-ico i:nth-child(3){animation-delay:-.6s}.music.on .music-ico i:nth-child(4){animation-delay:-.15s}.music.on .music-ico i:nth-child(5){animation-delay:-.45s}
+@keyframes musicBar{from{transform:scaleY(.25)}to{transform:scaleY(1)}}
+.music:hover .music-ico{transform:scale(1.08);background:rgba(110,170,204,.96)}
+.music:focus-visible{outline:none}.music:focus-visible .music-ico{outline:2px solid #3E9C8F;outline-offset:3px}
+.music-t{display:none;font:500 13px/1 var(--sans);letter-spacing:.14em}
+.nav.fold:not(.compact) .music{opacity:0;pointer-events:none}
+.nav.compact .music{margin:16px 0 0;opacity:0;transform:translateX(40px)}
+.nav.compact.open .music{opacity:1;transform:none;transition-delay:.66s}
+.nav.compact .music-t{display:inline;color:var(--ink-mute)}
+@media (prefers-reduced-motion:reduce){.music.on .music-ico i{animation:none}}
+
+/* 2026-12-29：「蝴蝶也有十八變??」—— 背後改成和「臺灣，蝴蝶王國」一樣的藍色圖塊：上緣是大大的凸圓（拱形），
+   一路接到下面的森林輪播，把生活史（型態介紹）和下一段明顯分開；標題的白色膠囊框拿掉，字直接放在藍色上（白字） */
+.lc{--arch:clamp(50px,8vw,130px)}
+.lc:not(.lc-stack) .lc-blocks::before{top:calc(var(--nt,89.5%) - var(--arch) - 5vh);height:auto;bottom:calc(-1 * var(--nf) - 4vh);
+  background:var(--zblue);border-radius:50% 50% 0 0 / var(--arch) var(--arch) 0 0}
+.lc.lc-stack .lc-next::before{top:calc(-1 * var(--arch) - 4vh);bottom:calc(-1 * var(--nf));background:var(--zblue);border-radius:50% 50% 0 0 / var(--arch) var(--arch) 0 0}
+.lc-next-box{background:none;border:0;box-shadow:none;padding-top:0;padding-bottom:0}
+.lc-next .lc-next-box h3{color:#fff}
+.lc-next .lc-next-box p{color:#fff;opacity:.92}
+.lc:not(.lc-stack) .lc-blocks::before{top:calc(var(--nt,89.5%) - var(--arch) - 3vh);
+  background:linear-gradient(var(--zblue) 0,var(--zblue) calc(100% - var(--nf) - 4vh),rgba(144,209,234,0) 100%)}
+.lc.lc-stack .lc-next::before{background:linear-gradient(var(--zblue) 0,var(--zblue) calc(100% - var(--nf)),rgba(144,209,234,0) 100%)}
+/* 凸圓矮一點（標題上方的空間有限）；藍色圖塊的高度改由標題位置決定：凸圓＋標題＋下方留白都是實色，最後一段才淡出接森林 */
+.lc{--arch:clamp(40px,5.5vw,90px)}
+.lc:not(.lc-stack) .lc-blocks::before{top:calc(var(--nt,89.5%) - var(--arch) - 1.5vh);bottom:auto;
+  height:calc(var(--arch) + 1.5vh + var(--nh,140px) + 6vh + var(--nf));
+  background:linear-gradient(var(--zblue) 0,var(--zblue) calc(100% - var(--nf)),rgba(144,209,234,0) 100%)}
+.lc:not(.lc-stack) .lc-blocks::before{height:calc(var(--arch) + 1.5vh + var(--nh,140px) + 7vh);
+  background:linear-gradient(var(--zblue) 0,var(--zblue) calc(100% - 6.5vh),rgba(144,209,234,.5) calc(100% - 3vh),rgba(144,209,234,0) 100%)}
