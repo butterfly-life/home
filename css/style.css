@@ -2372,11 +2372,11 @@ body.has-cursor .cursor{display:block}
 /* 2026-11-23：地圖區塊用「生態園區APP」的畫面當縮圖（assets/map-thumb.jpg，截自 ../butterfly-map/）
    左下疊淡米色漸層，讓「地圖」大字清楚；滑過時縮圖稍微放大 */
 .zi-bg{background:linear-gradient(90deg,rgba(232,237,226,.92) 0%,rgba(232,237,226,.55) 34%,rgba(232,237,226,0) 60%),
-  linear-gradient(0deg,rgba(232,237,226,.85) 0%,rgba(232,237,226,0) 40%),url(../assets/map-thumb.jpg) center/cover no-repeat;transition:transform 1.2s cubic-bezier(.2,.8,.2,1)}
+  linear-gradient(0deg,rgba(232,237,226,.85) 0%,rgba(232,237,226,0) 40%),url(../assets/map-thumb.jpg?v=20261229) center/cover no-repeat;transition:transform 1.2s cubic-bezier(.2,.8,.2,1)}
 .zi:hover .zi-bg{transform:scale(1.03)}
 .zi-todo{color:var(--txt);letter-spacing:.3em;margin-right:-.3em;padding:10px 22px;border-radius:999px;background:rgba(246,244,239,.85);font-weight:700}
 /* 地圖區塊的大字「地圖／MAP」拿掉了 → 縮圖不需要左下的漸層，整張露出來，只留很淡的一層讓上方小字可讀 */
-.zi-bg{background:linear-gradient(180deg,rgba(232,237,226,.6) 0%,rgba(232,237,226,0) 22%),url(../assets/map-thumb.jpg) center/cover no-repeat}
+.zi-bg{background:linear-gradient(180deg,rgba(232,237,226,.6) 0%,rgba(232,237,226,0) 22%),url(../assets/map-thumb.jpg?v=20261229) center/cover no-repeat}
 /* 「生態園區APP」放到縮圖左半邊的空白處，不壓到縮圖裡的標記；手機版放上方 */
 .zi-todo{left:clamp(140px,17vw,300px);top:50%}
 @media (max-width:860px){.zi-todo{left:50%;top:22%;font-size:clamp(18px,5vw,24px)}.zi-bg{background-position:68% center}}
@@ -3182,3 +3182,6 @@ body.bf-cursor .cursor *{visibility:hidden!important}
 #k-conserve .kq-txt{position:relative;isolation:isolate}
 #k-conserve .kq-txt::before{content:"";position:absolute;z-index:-1;inset:-16% -10%;border-radius:60px;pointer-events:none;
   background:rgba(246,244,239,.8);filter:blur(22px)}
+
+/* 2026-12-29：地圖縮圖換成新網頁（台灣蝴蝶樂園 /park/）的總入口視角；手機版置中，讓入口拱門與小熊在畫面中間 */
+@media (max-width:860px){.zi-bg{background-position:50% center}}
