@@ -3262,3 +3262,17 @@ body.bf-cursor .cursor *{visibility:hidden!important}
 @media (prefers-reduced-motion:reduce){.narrate.on .nbtn-bars i,.music.on .note .arc,.music.on .note .nt{animation:none}}
 
 .music .note{width:34px;height:34px}
+
+/* 2026-12-29（二）「蝴蝶也有十八變」：拿掉藍色圖塊，標題直接放在生活史的背景圖上、文字改藍色
+   - 和下一段（森林）的交疊只留在標題下面那一小段（--kgx 由 js/cycle.js 設定），成蟲和標題背後不再透出森林 */
+.lc:not(.lc-stack) .lc-blocks::before,.lc.lc-stack .lc-next::before{display:none}
+.lc:not(.lc-stack) .lc-stick{clip-path:none;overflow:hidden}
+.lc-next .lc-next-box h3,.lc-next .lc-next-box p,.lc-next h3,.lc-next p{color:#2479A8;opacity:1;
+  text-shadow:0 0 12px rgba(255,255,255,.95),0 0 4px rgba(255,255,255,.9),0 1px 2px rgba(255,255,255,.8)}
+.lc-next .lc-next-box p{color:#2F84B3}
+.lc-next .lc-next-box h3,.lc-next h3{color:#1C6A9E;text-shadow:0 0 2px #fff,0 0 6px rgba(255,255,255,.95),0 0 16px rgba(255,255,255,.8)}
+.lc-next .lc-next-box p,.lc-next p{color:#1C6A9E;font-weight:600;text-shadow:0 0 2px #fff,0 0 6px rgba(255,255,255,.95),0 0 14px rgba(255,255,255,.75)}
+
+/* 2026-12-29（三）保育那一段（#k-conserve）的綠色背景太綠 → 疊一層淺色、降低彩度、提亮（圖本身不改） */
+.learn>#k-conserve::before{display:block;content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+  background:rgba(238,248,246,.26);-webkit-backdrop-filter:saturate(.72) brightness(1.12);backdrop-filter:saturate(.72) brightness(1.12)}

@@ -36,8 +36,11 @@
     const next = lc.querySelector('.lc-next');
     // 2026-12-22：一定放在成蟲那一區下方、保持間距（不再為了留在背景圖裡而往上疊到成蟲的文字框）；放不下時這一段稍微加高（layout）
     // 2026-12-29：標題上方要留出藍色圖塊凸圓（--arch，同 CSS 的 clamp(50px,8vw,130px)）的高度，凸圓才不會蓋到成蟲卡片
-    const ARCH = Math.min(90, Math.max(40, innerWidth * .055));
-    if (next && prev) next.style.top = (prev.b + GAP * 1.2 + ARCH + H * .015) + 'px';
+    // 2026-12-29（二）：藍色圖塊拿掉 → 標題直接放在背景圖裡、成蟲下方的空位（偏上一點）；放不下才往下推（layout 會加高）
+    if (next && prev) {
+      const room = H - prev.b - next.offsetHeight;
+      next.style.top = (prev.b + (room > 40 ? Math.max(14, room * .3) : GAP * .8)) + 'px';
+    }
   };
 
   const isStack = () => innerWidth < 760 || innerWidth / innerHeight < 1.1;
@@ -56,6 +59,8 @@
       lc.style.setProperty('--nt', nb.offsetTop + 'px');
       lc.style.setProperty('--nh', nb.offsetHeight + 'px');
       need = Math.max(H, nb.offsetTop + nb.offsetHeight + H * .02);
+      // 和下一段森林的交疊只發生在標題下面那一小段（成蟲、標題背後都是這一段自己的背景圖，不會透出森林）
+      lc.style.setProperty('--kgx', Math.max(innerHeight * .06, Math.min(innerHeight * .12, need - nb.offsetTop - nb.offsetHeight - 6)) + 'px');
     }
     // 2026-12-22：不要視差 → 不再黏住、背景不再另外移動；整段高度＝背景圖的高度（標題框放不下時再加高一點），跟著頁面正常捲動
     lc.style.height = need + 'px';
