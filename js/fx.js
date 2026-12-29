@@ -470,7 +470,7 @@
       const zh = b.dataset.zh !== undefined ? b.dataset.zh : b.textContent.trim(), en = b.dataset.en || zh;
       return `<section class="kgs-sc">` +
         `<h3 class="kgs-t" data-zh="${zh.replace(/"/g, '&quot;')}" data-name-en="${en.replace(/"/g, '&quot;')}">${kgsTitle(document.body.classList.contains('lang-en') ? en : zh)}</h3>` +
-        `<div class="kgs-stage"><div class="kgs-adult">${imgs[3] ? imgs[3].outerHTML.replace('<img ', '<img aria-hidden="true" class="kgs-sh" ') + imgs[3].outerHTML : ''}</div>` +   // 2026-12-29：第一層＝陰影（同一張圖壓黑、模糊、往下錯開），第二層＝蝴蝶
+        `<div class="kgs-stage"><div class="kgs-adult"><div class="kgs-land"><div class="kgs-jelly">${imgs[3] ? imgs[3].outerHTML.replace('<img ', '<img aria-hidden="true" class="kgs-sh" ') + imgs[3].outerHTML : ''}</div></div></div>` +   // 2026-12-29：第一層＝陰影（同一張圖壓黑、模糊、往下錯開），第二層＝蝴蝶
         imgs.slice(0, 3).map((im, k) => `<figure class="kgs-sat kgs-s${k}">${im.outerHTML}<figcaption data-en="${STAGE[k][1]}">${STAGE[k][0]}</figcaption></figure>`).join('') +
         `</div></section>`;
     });
@@ -503,7 +503,11 @@
       const st = sc.querySelector('.kgs-stage');
       if (!st) return;
       st.setAttribute('role', 'button'); st.tabIndex = 0;
-      const toggle = () => sc.classList.toggle('reveal');
+      // 2026-12-29：點蝴蝶時像果凍一樣扭曲變形、彈一下（每次點都從頭播）
+      const jelly = sc.querySelector('.kgs-jelly');
+      const boing = () => { if (!jelly || reduce) return; jelly.classList.remove('boing'); void jelly.offsetWidth; jelly.classList.add('boing'); };
+      if (jelly) jelly.addEventListener('animationend', () => jelly.classList.remove('boing'));
+      const toggle = () => { sc.classList.toggle('reveal'); boing(); };
       st.addEventListener('click', toggle);
       st.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
     });
